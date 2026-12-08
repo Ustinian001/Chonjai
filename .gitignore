@@ -1,0 +1,19 @@
+# ===== 敏感信息（绝对不进 git）=====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+id_rsa
+id_rsa.pub
+secrets*.json
+credentials*.json
+
+# ===== 系统/编辑器垃圾 =====
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+dist/
+.build/

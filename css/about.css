@@ -27,9 +27,11 @@
     max-width: 800px; /* 限制最大宽度，防止图片过大 */
     height: auto;
     margin: 20px auto 40px auto; /* 居中，下方留出间距 */
-    border-radius: 16px; /* 圆角与卡片统一 */
-    border: 1px solid var(--border);
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3); /* 增加一点阴影凸显层次 */
+    border-radius: 18px; /* 圆角与卡片统一 */
+    border: 1px solid var(--glass-border);
+    box-shadow:
+        inset 0 1px 0 var(--glass-hi),
+        0 10px 30px -10px rgba(0, 0, 0, 0.3); /* 增加一点阴影凸显层次 */
     object-fit: cover;
 }
 [data-theme="light"] .content-image {
@@ -41,11 +43,19 @@
     text-align: center;
     padding: 50px 20px;
     margin: 40px 0;
-    background: var(--card);
+    background:
+        linear-gradient(155deg,
+            var(--glass-sheen) 0%,
+            var(--card) 42%,
+            rgba(255, 255, 255, .02) 100%);
     border-radius: 24px;
-    border: 1px dashed var(--border);
+    border: 1px dashed var(--glass-border);
     position: relative;
     overflow: hidden;
+    box-shadow:
+        inset 0 1px 0 var(--glass-hi),
+        inset 0 -1px 0 rgba(255, 255, 255, .05),
+        0 18px 36px -24px rgba(0, 0, 0, .45);
 }
 .mantra-box::before {
     content: ""; position: absolute; inset: 0;
@@ -69,9 +79,18 @@
     margin-top: 24px;
 }
 .intro-card {
-    background: var(--card); border: 1px solid var(--border);
-    padding: 24px; border-radius: 16px;
-    transition: transform .3s ease, border-color .3s ease;
+    background:
+        linear-gradient(155deg,
+            var(--glass-sheen) 0%,
+            var(--card) 42%,
+            rgba(255, 255, 255, .02) 100%);
+    border: 1px solid var(--glass-border);
+    padding: 24px; border-radius: 18px;
+    box-shadow:
+        inset 0 1px 0 var(--glass-hi),
+        inset 0 -1px 0 rgba(255, 255, 255, .05),
+        0 14px 30px -22px rgba(0, 0, 0, .4);
+    transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
 }
 .intro-card:hover {
     transform: translateY(-5px);
@@ -93,11 +112,18 @@
 .quote-block {
     border-left: 4px solid var(--accent);
     padding: 20px 24px;
-    background: var(--card);
-    border-radius: 0 12px 12px 0;
+    background:
+        linear-gradient(155deg,
+            var(--glass-sheen) 0%,
+            var(--card) 50%,
+            rgba(255, 255, 255, .02) 100%);
+    border: 1px solid var(--glass-border);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 14px 14px 0;
     margin: 30px 0;
     font-style: italic;
     color: var(--muted);
+    box-shadow: inset 0 1px 0 var(--glass-hi);
 }
 .quote-block strong {
     color: var(--text);
