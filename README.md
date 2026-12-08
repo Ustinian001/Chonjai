@@ -7,15 +7,18 @@
 
 | 文件 / 目录 | 作用 |
 |---|---|
-| `index.html` | 主页：CSP meta、Referrer-Policy、主题入口、作品卡片与本页视频弹窗 |
-| `about.html` | 崇虔斋简介页：引用公共样式、简介专属样式与交互脚本 |
+| `index.html` | 主页：CSP meta、Referrer-Policy、主题入口、作品卡片与本页视频弹窗（不含内联图片，图片一律走 `img/`） |
+| `about.html` | 崇虔斋简介页：与主页同一套样式（`home.css` + `about.css`），立斋黄历卡、释义卡、结语 |
 | `404.html` | 极简错误页；样式与脚本内联，CSP 单独放行 `unsafe-inline` |
-| `css/script.css` | 全站公共样式：背景光晕、玻璃材质、导航、卡片、视频弹窗、移动端菜单动画 |
-| `css/about.css` | 简介页专属排版样式 |
+| `css/script.css` | 旧版公共样式（深色星空版导航 / 玻璃条 / 抽屉菜单），页面已不再引用（留作备份） |
+| `css/home.css` | 主页与简介页共用样式：变量与渐变背景、玻璃卡片、作品卡配色、视频弹窗、「禁止另存」相关样式 |
+| `css/about.css` | 简介页排版：章节标题竖条、图片卡、真言框、四格卡、黄历卡、要点列表、结语引用 |
 | `js/theme-init.js` | 首帧前同步执行的主题初始化（读本地存储 / 系统偏好，写 `data-theme`，避免刷新闪白） |
-| `js/style.js` | 主页交互：页脚年份、主题切换、移动端抽屉菜单、滚动出现动画、前端防护、视频弹窗 |
-| `js/about.js` | 简介页交互：页脚年份、主题切换、抽屉菜单、滚动出现动画、前端防护 |
-| `img/` | 站点图标（favicon 系列、apple-touch-icon）与页面图片素材 |
+| `js/home.js` | 两页共用交互：主题切换、滚动出现动画、主页视频弹窗、页脚版权年份 |
+| `js/guestbook.js` | 留言板：表单校验、待审核标记、楼层回复；数据默认存浏览器本地，切到 Supabase 只需改顶部 `CONFIG` |
+| `js/guard.js` | 两个页面共用的前端防护：右键 / 拖拽 / 长按 / 选中 / F12 / 查看源码 / 保存网页 / 视频控件加固 |
+| `js/style.js` | 旧版主页交互，已由 `home.js` 取代，页面不再引用（留作备份） |
+| `img/` | 站点图标（favicon 系列、apple-touch-icon）与页面图片素材；`seal.webp` 是压到 320px 的印章图，主页徽章与印鉴卡共用 |
 | `Vidoe/` | 主页三个演示视频（mp4；目录名沿用历史拼写 `Vidoe`） |
 | `robots.txt` | 控制爬虫抓取（君子协定，非强防） |
 | `CNAME` | 自定义域名 `www.chongqianzhai.com` |
@@ -25,14 +28,32 @@
 
 ## 页面与交互
 
-- **深浅主题**：`js/theme-init.js` 在首帧前按本地存储（无记录时按系统偏好）设定主题；
-  `style.js` / `about.js` 里的按钮切换主题并写回 localStorage，跨页面同步。
-- **移动端菜单**：窄屏右上角按钮展开抽屉面板；点链接、点遮罩空白处、按 Esc、
-  滚动或滑动背景都会收起。
-- **本页视频弹窗**：主页作品卡片上的「查看效果详情」按钮在当前页弹窗播放
-  `Vidoe/` 下的 mp4，不跳转独立页面。
+- **深浅主题**：`js/theme-init.js` 在首帧前按本地存储（键名 `theme`，无记录时按系统偏好）
+  设定主题；`home.js` 里的按钮切换主题并写回 localStorage，跨页面同步。
+- **玻璃卡片**：主页的印鉴卡、常用技术卡、作品卡，以及简介页的图片卡、真言框、四格释义卡、
+  名号释义卡、结语引用块，统一是「半透明白底 + `backdrop-filter` 背景模糊 + 顶部 1px 高光」，
+  让底层渐变透上来；卡内内嵌的小元素（技术格、图标块、标签、玻璃图片框）是更薄一层的玻璃。
+  深浅两套主题各有一份色值（`css/home.css` 的 `--card / --tile / --chip`，`css/about.css` 各组卡片）。
+- **页脚年份**：两页页脚都是 `Copyright © <span id="year">2026</span> 崇虔斋 · chongqianzhai.com`，
+  `js/home.js` 读取当前年份：当年就是 `2026`，之后自动变成 `2026-当前年`（如 2027 年显示 `2026-2027`），
+  跨年不需要手改。
+- **顶部导航**：`header` 保持 `position:sticky`，但背景、边框、阴影全为 `transparent` / `none`，
+  `backdrop-filter` 设为 `none`，不做磨砂玻璃底，页面内容滚动时直接从文字下方穿过。深浅主题一致。
+
+- **页面底色**：浅色主题是四角极光渐变——左上青、右上粉、左下暖橙、右下蓝紫，中间偏浅；
+  `background-attachment: fixed` 加 `cover`，滚到哪一屏、包括页脚那一屏，都是完整的一整套四角色，
+  不会越往下越平。色值在 `css/home.css` 的 `--bg`，`404.html` 的 `html[data-theme="light"]` 用同一套。
+- **简介页字色**：真言与四格卡小标题是渐变文字——真言为「青 `#0d8f92` → 靛 `#4a4bde` → 洋红
+  `#c02a8a`」横向渐变（两行各自起一段），卡标题为「青 `#17789f` → 靛 `#4a46e0`」；卡内正文
+  `#5b6678`，正文段 `#171d29`，要点与结语 `#2e3546`。深色主题各有一份对应的浅色值。
+- **黄历为原图**：第四节引用的是仓库里的 `img/shijian.jpg`，由玻璃图片框承托，不用 HTML 重绘。
+- **简介页版式**：章节标题前置一根青紫渐变竖条，正文居中单列（`max-width:920px`），
+  四格卡片在 940px 以下转两列、560px 以下转单列。
+- **本页视频弹窗**：主页作品卡片上的「看效果」在当前页弹窗播放 `Vidoe/` 下的 mp4，
+  不跳转独立页面；播放器带 `controlsList="nodownload noplaybackrate"` 与
+  `disablePictureInPicture`，控件里没有下载入口。
 - **滚动出现动画**：区块进入视口时淡入上移，只执行一次。
-- **前端防护**：见下文「前端防护」一节。
+- **前端防护**：统一在 `js/guard.js`，见下文「前端防护」一节。
 
 ## 部署
 
@@ -61,7 +82,15 @@ git push -u origin main
 default-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'
 ```
 
-`about.html` 不加载视频，策略同上但不含 `media-src`。
+`about.html` 与主页完全一致（简介页正文已无行内样式，不再需要放行内联样式）：
+
+```
+default-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'
+```
+
+简介页原先因为正文里散着十几处 `style="margin-top: 60px"` 之类的行内排版样式，
+不得不放行 `style-src 'unsafe-inline'`；重做版式时这些样式已全部挪进 `css/about.css`，
+`'unsafe-inline'` 随之去掉，两页策略从此完全一致。
 
 ### 404 页特例
 
@@ -98,30 +127,98 @@ openssl dgst -sha384 -binary htmx.min.js | openssl base64 -A
 # 输出前加 sha384- 前缀，拼进 integrity
 ```
 
-## 前端防护（右键 / F12 / 另存图片）
+## 前端防护（禁止另存图片 / 视频）
 
-拦截事件在 `js/style.js` 与 `js/about.js` 末尾的防护 IIFE；选中 / 拖拽相关样式在
-`css/script.css`。
+PC 与手机走的是同一套逻辑：事件拦截统一写在 `js/guard.js`，两个页面都在 `</body>`
+前 `defer` 引入；配套样式在 `css/home.css` 末段
+（`img` / `video` 的 `-webkit-user-drag`、`user-select`、`-webkit-touch-callout`，
+以及隐藏视频控件里的下载按钮）。
 
 | 目标 | 实现 |
 |---|---|
-| 右键菜单（含「图片另存为」） | `contextmenu` 事件 `preventDefault()` |
-| 拖拽图片到桌面 | `dragstart` 拦截 + CSS `-webkit-user-drag: none` |
-| 选中复制文字 / 图片 | CSS `user-select: none` + `selectstart` 拦截 |
-| F12、Ctrl+Shift+I/J/C/K | `keydown` 拦截（捕获阶段） |
+| 右键菜单（含「图片另存为」「视频另存为」） | `contextmenu` 拦截 `preventDefault()` |
+| 拖拽图片 / 视频到桌面或其他窗口 | `dragstart` 拦截 + CSS `-webkit-user-drag: none` |
+| 手机长按保存（Android 长按菜单 / iOS 长按弹窗） | CSS `-webkit-touch-callout: none` + `touchstart` 时给 `img` / `video` 补 `draggable="false"` |
+| 选中复制文字 / 图片 | CSS `user-select: none`（输入框放行）+ `selectstart` 拦截 |
+| F12、Ctrl+Shift+I/J/C/K | `keydown` 捕获阶段拦截 |
 | Ctrl+U 查看源码、Ctrl+S 保存网页 | `keydown` 拦截 |
+| 视频控件里的「下载」「画中画」 | 弹窗 `video` 带 `controlsList="nodownload noplaybackrate"`、`disablePictureInPicture`；CSS 再隐藏 `::-webkit-media-controls-download-button`；`guard.js` 给页面里所有 `video` 补一遍 |
+| 视频不再新开直链 | 卡片按钮走 `data-video`，在本页弹窗播放，不再 `target="_blank"` 指向 mp4 |
 
-**必须说明：这些都不能真正阻止别人查看源码或下载图片。**
+**必须说明：这些都不能真正阻止别人查看源码或下载图片、视频。**
 
-- 页面源码和图片本来就要下载到浏览器，`view-source:`、`curl`、抓包、禁用 JS、
-  开发者工具菜单、换一个浏览器都能绕过；
+- 页面源码、图片和视频本来就要下载到浏览器，`view-source:`、`curl`、抓包、
+  禁用 JS、开发者工具菜单、换一个浏览器都能绕过；手机端关掉 JavaScript、
+  或者直接复制图片地址，长按拦截也就失效了；
 - GitHub Pages 是公开静态托管，`img/cqzlogo.png`（约 5.7 MB）、`img/cqsflogo.png`
-  （约 5.8 MB）原图可以直接用 URL 拿到；`Vidoe/` 下的演示视频体积也偏大，
-  如需减重可后续压缩转码；
+  （约 5.8 MB）原图可以直接用 URL 拿到；`Vidoe/` 下的演示视频同理，命中一次 URL
+  就能存下来，体积也偏大，如需减重可后续压缩转码；
+- 弹窗播放挡的是「点一下就能存」的顺手操作，挡不住真正想拿素材的人；
 - 拦截快捷键只是拦浏览器的默认行为，不是拦浏览器。
 
 真想保护图片，只能让「拿到了也不划算」：加显水印、只发布缩小后的低分辨率版本、
 或者压根不放原图。要真正挡住访问必须上服务端鉴权，GitHub Pages 做不到。
+
+## 留言板
+
+主页 `03 / 留言` 一节，表单在左（昵称必填、联系方式选填、内容必填），留言列表在右。
+新建留言先落在「待审核」，通过后才公开展示；每条留言都能回复，回复按楼层缩进显示。
+
+数据存在 **Supabase**（免费版，无需服务器），所以不同访客、不同设备看到的是同一份数据。
+
+| 项 | 值 |
+|---|---|
+| 项目 | `chongqianzhai`（区域 ap-northeast-2） |
+| 项目地址 | `https://jvbtfgzdcmyukdcccyrh.supabase.co` |
+| 前端密钥 | publishable key，写在 `js/guestbook.js` 的 `CONFIG` 里（可公开，权限靠 RLS 卡） |
+| 公开读取 | 视图 `messages_public`（不含 `contact`） |
+| 数据表 | `public.messages` |
+
+### 权限（RLS）
+
+- 匿名访客：只能 `select` `status='approved'` 的行；只能 `insert`，且写入的 `status` 必须是 `pending`。
+- 改状态、删除，匿名角色一律做不到——必须从 Supabase 控制台操作。
+
+### 审核怎么做
+
+Supabase 控制台 → 该项目的 **Table Editor → messages**，把对应行的 `status` 从
+`pending` 改成 `approved`，刷新站点即可看到；想驳回就改成 `rejected`，或直接删行。
+
+### 建表语句
+
+在 SQL Editor 里执行过一次即可，全文在 `js/guestbook.js` 头部注释里也有一份：
+
+```sql
+create table if not exists public.messages (
+  id bigint generated by default as identity primary key,
+  parent_id bigint references public.messages(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 24),
+  contact text,
+  body text not null check (char_length(body) between 2 and 2000),
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  created_at timestamptz not null default now()
+);
+alter table public.messages enable row level security;
+create policy read_approved on public.messages for select to anon, authenticated using (status = 'approved');
+create policy insert_pending on public.messages for insert to anon, authenticated with check (status = 'pending');
+create or replace view public.messages_public with (security_invoker = true) as
+select id, parent_id, name, body, status, created_at from public.messages where status = 'approved';
+grant usage on schema public to anon, authenticated;
+grant select on public.messages_public to anon, authenticated;
+grant insert on public.messages to anon, authenticated;
+```
+
+### CSP
+
+`index.html` 的 `connect-src` 已经放行 `https://jvbtfgzdcmyukdcccyrh.supabase.co`，
+换项目时记得同步改这一处，否则请求会被页面策略挡掉。
+
+### 其他
+
+- 昵称记在 `localStorage['cqz_guestbook_name']`，回复时不用重填。
+- 自己刚提交、还没过审的留言只在本地显示一条「待审核」，过审后自动换成服务端那条。
+- 纯静态站没有服务端，"谁都能提交"只能靠审核挡；恶意刷屏可在 Supabase 侧加限流，
+  或接 Cloudflare Turnstile。
 
 ## 验证
 
@@ -172,7 +269,8 @@ Console 应报 `Refused to execute inline script ... violates ... Content-Securi
 5. 域名注册商开 **域名锁 + 续费保护**；DNS 侧开 **DNSSEC**。
 6. 定期复查第三方依赖与 CDN 脚本版本是否有已知漏洞。
 
-## 不适用项（因无后端 / 无数据库 / 无表单 / 无上传）
+## 不适用项（因无后端 / 无数据库 / 表单不落服务端）
 
 CSRF、CORS、SQL/NoSQL 注入、命令/模板注入、限流、文件上传、SSRF、开放重定向、
-错误处理泄露——这些依赖服务端，纯静态站不适用；将来加后端时再单独补。
+错误处理泄露——这些依赖服务端，纯静态站不适用；留言板的提交目前只写浏览器本地，
+接上 Supabase 后需要重新评估：限流、防刷、内容审核与 `contact` 字段的读取边界。

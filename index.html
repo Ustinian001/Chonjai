@@ -1,173 +1,280 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- 安全策略：移除了内联脚本的哈希限制，因为已全部抽离为外部文件 -->
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'" />
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' https://jvbtfgzdcmyukdcccyrh.supabase.co; manifest-src 'self'" />
 
-  <meta name="referrer" content="no-referrer" />
+<meta name="referrer" content="no-referrer" />
+<title>崇虔斋 · 个人数字自留地</title>
+<meta name="description" content="崇虔斋，一个喜欢自由自在的人的数字自留地。" />
 
-  <title>崇虔斋 · 个人主页</title>
-  <meta name="description" content="崇虔斋 —— 碎碎念。一个普通人的个人主页。" />
-  <meta property="og:title" content="崇虔斋 · 个人主页" />
-  <meta property="og:description" content="碎碎念。" />
-  <meta property="og:type" content="website" />
+<link rel="icon" href="img/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png" />
 
-  <link rel="icon" href="img/favicon.ico" sizes="48x48" />
-  <link rel="icon" type="image/png" href="img/favicon-96.png" sizes="96x96" />
-  <link rel="icon" type="image/png" href="img/favicon-192.png" sizes="192x192" />
-  <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png" />
-
-  <link rel="stylesheet" href="css/script.css" />
-
-  <!-- 提前决定主题，避免刷新时闪白（必须无 defer 且在 head 中） -->
-  <script src="js/theme-init.js"></script>
+<!-- 提前决定主题，避免刷新闪白 -->
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/home.css" />
 </head>
-
 <body>
-<div class="bg"><span></span><span></span><span></span></div>
 
-<header class="nav">
-  <div class="nav-inner">
-    <a href="#top" class="brand">崇虔<span>斋</span></a>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="#about">关于</a></li>
-      <li><a href="#works">作品</a></li>
-      <li><a href="#contact">联系</a></li>
-    </ul>
-    <div class="nav-actions">
-      <button class="theme-btn" id="themeBtn" aria-label="切换主题">🌙</button>
-      <button class="menu-btn" id="menuBtn" aria-label="打开菜单"><span class="menu-glyph">☰</span></button>
-    </div>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">崇虔<em>斋</em></a>
+    <nav class="nav-links">
+      <a href="#about">关于</a>
+      <a href="#works">作品</a>
+      <a href="#guestbook">留言</a>
+      <a href="#contact">联系</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" aria-label="切换深浅色"><i></i></button>
   </div>
 </header>
 
-<div class="nav-mask" id="navMask" aria-hidden="true"></div>
+<main id="top">
 
-<main>
-  <section class="hero" id="top">
-    <div class="badge"><img src="img/cqzlogo.png" alt="印章" class="badge-icon" />欢迎来到崇虔斋</div>
-    <h1>你好，我是<span class="grad">斋主</span></h1>
-    <p class="lead">
-      一个喜欢自由自在的人。<br />
-      在这里记录我做的东西，和想说的话。
-    </p>
-    <div class="btns">
-      <a class="btn primary" href="#works">看看我的作品 →</a>
-      <a class="btn ghost" href="#contact">联系我</a>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="badge"><img src="img/cqzlogo.png" alt="">欢迎来到崇虔斋</div>
+        <h1>你好，我是<span class="grad">斋主</span></h1>
+        <p class="lede">一个喜欢自由自在的人。</p>
+        <p class="lede-2">这里记录我做的东西。</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#works">看看我的作品 →</a>
+          <a class="btn btn-ghost" href="#contact">联系我</a>
+        </div>
+        <div class="rule"></div>
+        <div class="meta">
+          <span>记录 · 创作 · 分享</span>
+        </div>
+        <a class="scroll" href="#about">SCROLL DOWN</a>
+      </div>
+
+      <aside class="hero-card rv">
+        <img class="seal" src="img/seal.webp" alt="崇虔斋印章">
+        <h3>崇虔斋</h3>
+        <div class="sub">个人数字自留地</div>
+        <div class="hr"></div>
+        <div class="motto">心有所崇 · 行有所虔</div>
+      </aside>
     </div>
   </section>
 
-  <section class="section reveal" id="about">
-    <h2 class="section-title">关于我</h2>
-    <p class="section-sub">
-      一个崇尚专注与纯粹的个人数字自留地。
-      <a href="about.html" class="intro-link">崇虔斋简介 &rarr;</a>
-    </p>
-    <div class="about">
-      <p>
-        我是 <strong>斋主</strong><!--，目前在做前端开发 / 独立开发 / 移动应用开发相关的折腾。
-        平时喜欢把想法做成能跑起来的东西，哪怕很小。-->
-      </p>
-      <p>
-        这个站点是我的自留地，用来放作品、笔记和一些不成熟的思考。
-        如果你对其中任何内容感兴趣，欢迎随时找我聊聊。
-      </p>
-      <div class="tags">
-        <span class="tag">Java Script</span>
-        <span class="tag">Spring Boot</span>
-        <span class="tag">MySQL</span>
-        <span class="tag">Android Studio</span>
-        <span class="tag">HTML</span>
-        <span class="tag">JSP</span>
-        <span class="tag">Vue</span>
-        <span class="tag">Node.js</span>
+  <section class="sec" id="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-no">01 / 关于</div>
+          <div class="sec-title">崇尚专注与纯粹的数字自留地</div>
+        </div>
+        <p class="sec-desc">把想法做成能跑起来的东西，哪怕它很小。</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-text">
+          <p>你好，我是 <span class="hi">斋主</span>。</p>
+          <p>平时喜欢把脑海里冒出来的念头变成真实可触的东西。</p>
+          <p>如果你对其中任何内容感兴趣，欢迎随时找我聊聊。</p>
+          <a class="about-link" href="about.html">崇虔斋简介 →</a>
+        </div>
+
+        <div class="tech-card rv">
+          <p class="cap">常用技术</p>
+          <div class="tech-grid">
+            <div class="tech"><b>Java</b><span>后端主力</span></div>
+            <div class="tech"><b>Spring Boot</b><span>应用开发</span></div>
+            <div class="tech"><b>Vue</b><span>前端构建</span></div>
+            <div class="tech"><b>MySQL</b><span>数据存储</span></div>
+            <div class="tech"><b>WebGL</b><span>视觉实验</span></div>
+            <div class="tech"><b>Android</b><span>移动开发</span></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section reveal" id="works">
-    <h2 class="section-title">作品</h2>
-    <p class="section-sub">做过的一些小东西。</p>
-    <div class="grid">
-      <article class="card">
-        <div class="card-icon">🛠️</div>
-        <h3>项目一</h3>
-        <h3>egou商城</h3>
-        <p>基于 Java/Kotlin 开发的购物app。</p>
-        <a class="card-link" href="https://github.com/Ustinian001/egou.git">查看项目详情 →</a>
-        <a class="card-link" href="https://pan.baidu.com/s/1_OyLGsgP4-7cJx2fli8TSA?pwd=unue">app下载详情 →</a>
-      </article>
-      <article class="card">
-        <div class="card-icon">🛠️</div>
-        <h3>项目二</h3>
-        <h3>学生选课系统</h3>
-        <p>基于 Spring Boot+Vue 编写的学生选课系统</p>
-        <a class="card-link" href="https://github.com/Ustinian001/Curriculum.git">查看项目详情 →</a>
-      </article>
-      <article class="card">
-        <div class="card-icon">🛠️</div>
-        <h3>项目三</h3>
-        <h3>Love Pop-up</h3>
-        <p>基于 Java语言编写的弹窗代码，适用于情人节、520及521等。</p>
-        <a class="card-link" href="https://github.com/Ustinian001/Love-Pop-up.git">查看项目详情 →</a>
-        <button type="button" class="card-link" data-video="Vidoe/Love Pop-up.mp4">查看效果详情 →</button>
-      </article>
-      <article class="card">
-        <div class="card-icon">🛠️</div>
-        <h3>项目四</h3>
-        <h3>Heartbeat</h3>
-        <p>基于 Java语言编写的跳动的爱心，适用于情人节、520及521等。</p>
-        <a class="card-link" href="https://github.com/Ustinian001/Heartbeat.git">查看项目详情 →</a>
-        <button type="button" class="card-link" data-video="Vidoe/Heartbeat.mp4">查看效果详情 →</button>
-      </article>
-      <article class="card">
-        <div class="card-icon">🛠️</div>
-        <h3>项目五</h3>
-        <h3>Heart-shaped pop-up</h3>
-        <p>基于 Java语言编写的心形弹窗，适用于情人节、520及521等。</p>
-        <a class="card-link" href="https://github.com/Ustinian001/Heart-shaped-pop-up.git">查看项目详情 →</a>
-        <button type="button" class="card-link" data-video="Vidoe/Heart-shaped pop-up.mp4">查看效果详情 →</button>
-      </article>
-      <article class="card">
-        <div class="card-icon">📦</div>
-        <h3>项目六</h3>
-        <h3>待续.....</h3>
-        <p>待续.....</p>
-        <a class="card-link" href="#">查看项目详情 →</a>
-      </article>
+  <section class="sec" id="works">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-no">02 / 作品</div>
+          <div class="sec-title">做过的一些小东西</div>
+        </div>
+        <p class="sec-desc">从选课系统到粒子特效，每一件都是认真折腾过的产物。</p>
+      </div>
+
+      <div class="works">
+
+        <article class="card rv acc-violet">
+          <div class="ico">🎓</div>
+          <span class="num">01</span>
+          <div class="tag">Web 应用</div>
+          <h4>学生选课系统</h4>
+          <p>完整的高校选课解决方案，覆盖课程管理、选课冲突检测与成绩查询。</p>
+          <div class="chips"><span class="chip">Spring Boot</span><span class="chip">Vue</span><span class="chip">MySQL</span></div>
+          <div class="links">
+            <a href="https://github.com/Ustinian001/Curriculum" target="_blank" rel="noopener">源码 ↗</a>
+          </div>
+        </article>
+
+        <article class="card rv acc-pink">
+          <div class="ico">📱</div>
+          <span class="num">02</span>
+          <div class="tag">移动应用</div>
+          <h4>egou 商城</h4>
+          <p>界面清爽的购物 App，支持商品浏览、购物车与订单流程。</p>
+          <div class="chips"><span class="chip">Java</span><span class="chip">Kotlin</span><span class="chip">Android</span></div>
+          <div class="links">
+            <a href="https://github.com/Ustinian001/egou" target="_blank" rel="noopener">源码 ↗</a>
+            <a href="https://github.com/Ustinian001/egou/releases" target="_blank" rel="noopener">App 下载 ↗</a>
+          </div>
+        </article>
+
+        <article class="card rv acc-teal">
+          <div class="ico">🎄</div>
+          <span class="num">03</span>
+          <div class="tag">创意编程</div>
+          <h4>Christmas-tree</h4>
+          <p>基于 WebGL 实现的粒子圣诞树，用上万颗粒子勾勒出流动的节日光影。</p>
+          <div class="chips"><span class="chip">WebGL</span><span class="chip">JavaScript</span></div>
+          <div class="links">
+            <a href="https://github.com/Ustinian001/Christmas-tree" target="_blank" rel="noopener">源码 ↗</a>
+            <a href="https://github.com/Ustinian001/Christmas-tree" target="_blank" rel="noopener">看效果 ▶</a>
+          </div>
+        </article>
+
+        <article class="card rv acc-amber">
+          <div class="ico">🎂</div>
+          <span class="num">04</span>
+          <div class="tag">创意编程</div>
+          <h4>Java-Particle-Cake</h4>
+          <p>粒子生日蛋糕，适用于生日、纪念日等庆祝场景。</p>
+          <div class="chips"><span class="chip">Java</span><span class="chip">Swing</span></div>
+          <div class="links">
+            <a href="https://github.com/Ustinian001/Java-Particle-Cake" target="_blank" rel="noopener">源码 ↗</a>
+            <a href="https://github.com/Ustinian001/Java-Particle-Cake" target="_blank" rel="noopener">看效果 ▶</a>
+          </div>
+        </article>
+
+        <article class="card rv acc-pink">
+          <div class="ico">💌</div>
+          <span class="num">05</span>
+          <div class="tag">创意编程</div>
+          <h4>Love Pop-up</h4>
+          <p>浪漫弹窗动画，适用于情人节、520 与 521 表白场景。</p>
+          <div class="chips"><span class="chip">Java</span><span class="chip">Swing</span></div>
+          <div class="links">
+            <a href="https://github.com/Ustinian001/Love-Pop-up" target="_blank" rel="noopener">源码 ↗</a>
+            <a class="js-video" href="Vidoe/Love%20Pop-up.mp4" data-video="Vidoe/Love%20Pop-up.mp4" data-title="Love Pop-up · 效果演示">看效果 ▶</a>
+          </div>
+        </article>
+
+        <article class="card rv acc-pink">
+          <div class="ico">❤️</div>
+          <span class="num">06</span>
+          <div class="tag">创意编程</div>
+          <h4>Heartbeat</h4>
+          <p>跳动的爱心动画，以代码传递心意的浪漫小程序。</p>
+          <div class="chips"><span class="chip">Java</span><span class="chip">Swing</span></div>
+          <div class="links">
+            <a href="https://github.com/Ustinian001/Heartbeat" target="_blank" rel="noopener">源码 ↗</a>
+            <a class="js-video" href="Vidoe/Heartbeat.mp4" data-video="Vidoe/Heartbeat.mp4" data-title="Heartbeat · 效果演示">看效果 ▶</a>
+          </div>
+        </article>
+
+        <article class="card rv acc-pink">
+          <div class="ico">💗</div>
+          <span class="num">07</span>
+          <div class="tag">创意编程</div>
+          <h4>Heart-shaped pop-up</h4>
+          <p>心形弹窗特效，为特别的日子增添一份仪式感。</p>
+          <div class="chips"><span class="chip">Java</span><span class="chip">Swing</span></div>
+          <div class="links">
+            <a href="https://github.com/Ustinian001/Heart-shaped-pop-up" target="_blank" rel="noopener">源码 ↗</a>
+            <a class="js-video" href="Vidoe/Heart-shaped%20pop-up.mp4" data-video="Vidoe/Heart-shaped%20pop-up.mp4" data-title="Heart-shaped pop-up · 效果演示">看效果 ▶</a>
+          </div>
+        </article>
+
+      </div>
     </div>
   </section>
 
-  <section class="section reveal" id="contact">
-    <h2 class="section-title">联系我</h2>
-    <p class="section-sub">欢迎交流，随时找我。</p>
-    <div class="btns">
-      <a class="btn primary" href="mailto:hi@chongqianzhai.com">Email</a>
-      <a class="btn ghost" href="https://github.com/Ustinian001" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn ghost" href="https://space.bilibili.com/1204850821?spm_id_from=333.1007.0.0" target="_blank" rel="noopener">Bilibili</a>
+  <section class="sec" id="guestbook">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-no">03 / 留言</div>
+          <div class="sec-title">留个言吧</div>
+        </div>
+        <p class="sec-desc">想说的话写在这里，审核通过后展示，也可以回复别人。</p>
+      </div>
+
+      <div class="gb-grid">
+        <form class="gb-form rv" id="gbForm" novalidate>
+          <label class="gb-field">
+            <b>昵称 <i>*</i></b>
+            <input class="gb-input" id="gbName" name="name" type="text" maxlength="20"
+                   placeholder="怎么称呼你" autocomplete="nickname" required>
+          </label>
+          <label class="gb-field">
+            <b>联系方式 <em>选填</em></b>
+            <input class="gb-input" id="gbContact" name="contact" type="text" maxlength="60"
+                   placeholder="邮箱或其他，仅管理员可见" autocomplete="email">
+          </label>
+          <label class="gb-field">
+            <b>留言内容 <i>*</i></b>
+            <textarea class="gb-area" id="gbText" name="text" maxlength="500"
+                      placeholder="写下你想说的话……" required></textarea>
+          </label>
+          <button class="gb-submit" type="submit">提交留言 →</button>
+          <div class="gb-tip" id="gbTip" role="status" aria-live="polite"></div>
+        </form>
+
+        <div class="gb-list rv" id="gbList">
+          <div class="gb-empty" id="gbEmpty">
+            <div class="ring" aria-hidden="true"></div>
+            <h4>还没有留言</h4>
+            <p>来做第一个留言的人吧</p>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
+
+  <section class="sec sec-contact" id="contact">
+    <div class="wrap contact">
+      <h2>联系我</h2>
+      <p>欢迎交流，随时找我。</p>
+      <div class="contact-links">
+        <a href="mailto:hi@chongqianzhai.com">Email</a>
+        <a href="https://github.com/Ustinian001" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://space.bilibili.com/1204850821?spm_id_from=333.1007.0.0" target="_blank" rel="noopener">Bilibili</a>
+      </div>
+    </div>
+  </section>
+
 </main>
 
-<footer class="footer">
-  <p>版权所有 © 2026-<span id="year"></span> 崇虔斋 · chongqianzhai.com</p>
+<footer>
+  <div class="wrap">Copyright © <span id="year">2026</span> 崇虔斋 · chongqianzhai.com All Rights Reserved.</div>
 </footer>
 
-<!-- 视频弹窗：点卡片按钮在当前页播放，不跳转旧 HTML -->
-<div class="video-modal" id="videoModal" aria-hidden="true">
-  <div class="video-modal-mask" data-close></div>
-  <div class="video-modal-box">
-    <div class="video-modal-stage">
-      <video id="modalVideo" controls loop playsinline webkit-playsinline preload="auto"></video>
-      <button type="button" class="video-modal-close" data-close aria-label="关闭视频">✕</button>
-    </div>
+<script src="js/guard.js" defer></script>
+<script src="js/home.js" defer></script>
+<script src="js/guestbook.js" defer></script>
+
+<div class="vmodal" id="vmodal" aria-hidden="true">
+  <div class="vmodal-mask" data-close></div>
+  <div class="vmodal-box" role="dialog" aria-modal="true" aria-label="视频预览">
+    <button class="vmodal-x" type="button" data-close aria-label="关闭">✕</button>
+    <video id="vplayer" controls controlsList="nodownload noplaybackrate" disablePictureInPicture
+           playsinline preload="metadata"></video>
+    <div class="vmodal-cap" id="vcap"></div>
   </div>
 </div>
 
-<script src="js/style.js" defer></script>
 </body>
 </html>
