@@ -137,6 +137,16 @@
   var refreshing = null;
 
   function refreshToken() {
+    /* 同一浏览器里另一个标签页可能刚换过令牌。刷新令牌是一次性的，
+       拿内存里那份旧的去换必然被拒，表现就是「莫名其妙掉登录」。
+       所以每次都先把本地存的最新会话读回来。 */
+    try {
+      var latest = JSON.parse(localStorage.getItem(CFG.store) || 'null');
+      if (latest && latest.refresh_token && S && latest.refresh_token !== S.refresh_token) {
+        S = latest;
+      }
+    } catch (e) {}
+
     if (!S || !S.refresh_token) return Promise.reject(new Error('401 会话已失效'));
     if (refreshing) return refreshing;
 
@@ -421,6 +431,25 @@
 
   outBtn.addEventListener('click', function () { doLogout('已退出。'); });
 
+  /* 另一个标签页登录或退出时，这一页跟着对齐：否则两边的会话状态会打架，
+     一边已经退出，另一边还拿着旧令牌继续用 */
+  window.addEventListener('storage', function (e) {
+    if (e.key !== CFG.store) return;
+    if (!e.newValue) {
+      S = null;
+      items = [];
+      showLogin('已在另一个标签页退出登录。');
+      return;
+    }
+    try {
+      var incoming = JSON.parse(e.newValue);
+      if (incoming && incoming.access_token) {
+        S = incoming;
+        if (loginBox.hidden) load();
+      }
+    } catch (err) {}
+  });
+
   /* 闲置 30 分钟自动退出：人离开座位、机器又没锁屏的时候，
      别让下一个人打开这一页就接着用后台。
      计时只由真人操作重置，60 秒一次的自动刷新不算操作 */
@@ -627,9 +656,19 @@
         if (!r.ok) {
           return r.text().then(function (t) { throw new Error(r.status + ' ' + t.slice(0, 120)); });
         }
+        /* 改完密码把所有设备上的会话一并作废。只改密码不撤会话的话，
+           旧密码一旦泄露，别人手里那枚令牌还能接着用很久。 */
+        return fetch(CFG.url + '/auth/v1/logout?scope=global', {
+          method: 'POST',
+          headers: { apikey: CFG.key, Authorization: 'Bearer ' + S.access_token },
+          credentials: 'omit'
+        }).catch(function () {});
+      }).then(function () {
         newPass.value = '';
         newPass2.value = '';
-        setPassTip('改好了。下次用新密码登录，别的设备上可能要重新登录一次。', 'ok');
+        save(null);
+        items = [];
+        showLogin('密码已改，需要用新密码重新登录。', 'ok');
       }).catch(function (err) {
         setPassTip('改失败：' + err.message, 'err');
       }).then(function () { passGo.disabled = false; });
