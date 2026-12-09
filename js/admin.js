@@ -264,7 +264,7 @@
     cntPending.textContent = n.pending;
     cntApproved.textContent = n.approved;
     cntRejected.textContent = n.rejected;
-    if (siteTotal) siteTotal.textContent = items.length;
+    if (siteTotal) siteTotal.textContent = items.length >= 500 ? '500+' : items.length;
     if (siteTime) siteTime.textContent = fmtTime(new Date().toISOString());
   }
 
@@ -326,9 +326,11 @@
 
   function load(force) {
     if (!S) return Promise.resolve();
-    return call('/rest/v1/messages?select=id,parent_id,name,contact,body,status,created_at&order=created_at.asc')
+    /* 同前台：接口单次最多 1000 行，按正序取会把新留言挡在门外，
+       留言一多审核就等于瘫痪。倒序取最近 500 条，再翻回正序。 */
+    return call('/rest/v1/messages?select=id,parent_id,name,contact,body,status,created_at&order=created_at.desc&limit=500')
       .then(function (rows) {
-        items = Array.isArray(rows) ? rows : [];
+        items = Array.isArray(rows) ? rows.slice().reverse() : [];
         showPanel();
         /* 正在写回复时别重绘，否则 60 秒一轮的自动刷新会把没发出去的字清掉；
            自己点了按钮（force）就照常重绘 */
@@ -466,6 +468,16 @@
   function reply(id, body) {
     if (!isId(id)) return Promise.reject(new Error('无效的留言编号'));
     var m = items.filter(function (x) { return String(x.id) === String(id); })[0];
+    /* 回复是以「已通过」直接上线的，但前台只会把回复挂在主楼下面显示。
+       主楼还没通过，这条回复就成了没有父楼的孤儿，前台永远看不到，
+       管理员却以为已经发出去了。所以先拦住，让人先点「通过」。 */
+    if (m) {
+      var rootId = m.parent_id || m.id;
+      var root = items.filter(function (x) { return String(x.id) === String(rootId); })[0];
+      if (root && root.status !== 'approved') {
+        return Promise.reject(new Error('这条所在的主楼还没通过审核，先点「通过」再回复'));
+      }
+    }
     var parentId = m ? (m.parent_id || m.id) : id;
     return call('/rest/v1/messages', {
       method: 'POST',
@@ -536,7 +548,12 @@
     }
 
     if (doIt === 'del') {
-      if (!window.confirm('确认删除这条？删了不能恢复。')) return;
+      /* 主楼一删，挂在上面的回复会被数据库级联删掉，先让人知道会少多少条 */
+      var kids = items.filter(function (x) { return String(x.parent_id) === String(id); });
+      var ask = kids.length
+        ? '这条下面还有 ' + kids.length + ' 条回复，会一起删掉，删了不能恢复。确认？'
+        : '确认删除这条？删了不能恢复。';
+      if (!window.confirm(ask)) return;
       t.disabled = true;
       remove(id).catch(function (err) { flash('删除失败：' + err.message, 'err'); })
         .then(function () { t.disabled = false; });

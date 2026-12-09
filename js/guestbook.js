@@ -40,6 +40,11 @@
 
   var live = CONFIG.provider === 'supabase' && CONFIG.supabaseUrl && CONFIG.supabaseKey;
 
+  /* 提交锁：手快点两下会发两条，第二条被服务端的去重规则退回，
+     界面上就变成「提交失败」，其实第一条已经成功——容易误判 */
+  var submitting = false;
+  var submitBtn = form.querySelector('.gb-submit');
+
   /* ---------- 小工具 ---------- */
 
   function esc(s) {
@@ -150,12 +155,18 @@
     },
     load: function () {
       if (live) {
-        return fetch(CONFIG.supabaseUrl + '/rest/v1/' + CONFIG.view + '?select=*&order=created_at.asc', {
+        /* 接口单次最多回 1000 行。原来按时间正序取、又不写 limit，
+           留言一多就永远只能拿到「最旧的那 1000 条」，新留言反而不显示。
+           改成倒序取最近 200 条，再翻回正序交给界面。 */
+        return fetch(CONFIG.supabaseUrl + '/rest/v1/' + CONFIG.view +
+          '?select=*&order=created_at.desc&limit=200', {
           headers: { apikey: CONFIG.supabaseKey, Authorization: 'Bearer ' + CONFIG.supabaseKey },
           credentials: 'omit'
         }).then(function (r) {
           if (!r.ok) throw new Error('load ' + r.status);
           return r.json();
+        }).then(function (rows) {
+          return Array.isArray(rows) ? rows.slice().reverse() : [];
         });
       }
       return Promise.resolve(Store.read());
@@ -265,6 +276,12 @@
       lastServer = items;
       render(live ? items.concat(minePending(items)) : items);
     }).catch(function () {
+      /* 一次网络抖动不该让已经画出来的留言凭空消失，先留着上次的结果 */
+      if (lastServer.length) {
+        render(live ? lastServer.concat(minePending(lastServer)) : lastServer);
+        setTip('刷新失败，下面是上次加载到的内容。', 'err');
+        return;
+      }
       render(live ? minePending([]) : []);
       setTip('留言加载失败，请稍后再试。', 'err');
     });
@@ -274,6 +291,7 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (submitting) return;
 
     var name = clean(nameEl.value, 20);
     var body = clean(textEl.value, 500);
@@ -295,15 +313,21 @@
     mineAdd(item);
     echoMine();
     rememberName(item.name);
-    form.reset();
+    submitting = true;
+    if (submitBtn) submitBtn.disabled = true;
 
     Store.add(item).then(function () {
+      /* 发出去才清输入框；失败的话内容留在原处，改一下就能重发 */
+      form.reset();
       setTip('已收到，审核通过后就会出现在右边。', 'ok');
       refresh();
     }).catch(function () {
       mineRemove(item);
       echoMine();
-      setTip('提交失败，请稍后再试。', 'err');
+      setTip('提交失败，请稍后再试。内容还在，可以直接再点一次。', 'err');
+    }).then(function () {
+      submitting = false;
+      if (submitBtn) submitBtn.disabled = false;
     });
   });
 
