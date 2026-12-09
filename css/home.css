@@ -101,16 +101,17 @@
     transition:transform .3s,background .3s;flex:none;
   }
   .theme-btn:hover{transform:rotate(18deg) scale(1.06)}
-  .theme-btn i{
-    width:11px;height:11px;border-radius:50%;
-    background:radial-gradient(circle at 35% 35%,#ffd479,#f5a623 70%);
-    display:block;transition:all .3s;
+  .theme-btn{color:#e8890c}
+  .theme-btn svg{width:17px;height:17px;display:block;overflow:visible}
+  .theme-btn .ico-sun circle{fill:currentColor}
+  .theme-btn .ico-sun .rays{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+  .theme-btn .ico-moon{display:none}
+  .theme-btn .ico-moon path{fill:currentColor}
+  html[data-theme="dark"] .theme-btn{
+    background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#dfe1ff;
   }
-  html[data-theme="dark"] .theme-btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}
-  html[data-theme="dark"] .theme-btn i{
-    background:radial-gradient(circle at 35% 35%,#f3f4ff,#c3c6ee 70%);
-    box-shadow:0 0 12px rgba(200,205,255,.7);
-  }
+  html[data-theme="dark"] .theme-btn .ico-sun{display:none}
+  html[data-theme="dark"] .theme-btn .ico-moon{display:block;filter:drop-shadow(0 0 5px rgba(200,205,255,.75))}
 
   /* ---------- hero ---------- */
   .hero{padding:90px 0 46px}
@@ -257,13 +258,13 @@
     background:linear-gradient(180deg,#12a594,#5b3fd0);
   }
   .contact p{font-size:14px;color:var(--ink-3);margin:16px 0 30px;letter-spacing:.4px}
-  .contact-links{display:flex;gap:16px;flex-wrap:wrap}
+  .contact-links{display:flex;gap:11px;flex-wrap:wrap}
   .contact-links a{
-    background:var(--tile);border-radius:12px;padding:21px 42px;
-    font-size:13px;font-weight:800;color:var(--ink);text-decoration:none;letter-spacing:.6px;
-    box-shadow:0 12px 28px rgba(78,66,120,.1);transition:transform .25s,box-shadow .25s;
+    display:inline-block;line-height:1;background:var(--tile);border-radius:10px;padding:14px 22px;
+    font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;letter-spacing:.4px;
+    box-shadow:0 7px 18px rgba(78,66,120,.1);transition:transform .25s,box-shadow .25s;
   }
-  .contact-links a:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(78,66,120,.18)}
+  .contact-links a:hover{transform:translateY(-2px);box-shadow:0 11px 24px rgba(78,66,120,.15)}
 
   footer{
     border-top:1px solid rgba(70,70,100,.13);
