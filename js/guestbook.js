@@ -24,8 +24,10 @@
   };
 
   var STORE_KEY = 'cqz_guestbook_v1';
-  var MINE_KEY = 'cqz_guestbook_mine';
   var NAME_KEY = 'cqz_guestbook_name';
+
+  /* 旧版把「待审核」副本存进本地，管理员删掉的那条会一直挂着；升级时清一次 */
+  try { localStorage.removeItem('cqz_guestbook_mine'); } catch (e) {}
 
   var form = document.getElementById('gbForm');
   var list = document.getElementById('gbList');
@@ -100,17 +102,20 @@
     try { if (v) localStorage.setItem(NAME_KEY, v); } catch (e) {}
   }
 
-  /* 自己刚提交、还没过审的留言：云端只返回已审核的，所以本地留一份，
-     让提交者自己能看到「待审核」的那条。过审后服务端会出现同名同内容，本地副本自动消失。 */
+  /* 自己刚提交、还没过审的留言：只放内存，不写 localStorage。
+     云端只返回已审核的，所以本地留一份，让提交者当下能看到「待审核」那条；
+     过审后服务端会出现同名同内容，副本自动消失。
+     之所以不再持久化：审核是单向的，管理员若直接删掉，服务端永远不会出现这条，
+     存本地的副本就永远清不掉——访客会一直以为自己那条还在。放内存里，
+     刷新一次就跟服务端对齐，删了就是删了。 */
+  var mineList = [];
+
   function mineRead() {
-    try {
-      var arr = JSON.parse(localStorage.getItem(MINE_KEY) || '[]');
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) { return []; }
+    return mineList.slice();
   }
 
   function mineWrite(arr) {
-    try { localStorage.setItem(MINE_KEY, JSON.stringify(arr.slice(-50))); } catch (e) {}
+    mineList = arr.slice(-50);
   }
 
   function mineAdd(item) {
