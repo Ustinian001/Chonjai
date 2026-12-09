@@ -1,0 +1,547 @@
+/* 崇虔斋 · 后台（backend.html）
+   沿用 home.css 的变量与玻璃质感，这里只写后台自己的排布。 */
+
+.adm-body{
+  min-height:100vh;
+  -webkit-user-select:text;user-select:text;
+}
+/* 自定义了 display 的元素，hidden 属性会被顶掉，这里补回来 */
+.adm-body [hidden]{display:none !important}
+.adm-body .nav{align-items:center}
+.adm-nav{display:flex;align-items:center;gap:18px;margin-left:auto;padding-right:18px}
+.adm-who{font-size:12.5px;color:var(--ink-4);letter-spacing:.3px}
+.adm-link{font-size:13px;font-weight:700;color:var(--teal-deep);text-decoration:none;letter-spacing:.4px}
+.adm-link:hover{opacity:.72}
+
+.adm-ghost{
+  height:34px;padding:0 16px;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.4px;color:#262b3a;
+  background-color:rgba(255,255,255,.08);
+  background-image:linear-gradient(150deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.05) 100%);
+  border:1px solid rgba(255,255,255,.58);
+  backdrop-filter:blur(12px) saturate(150%);
+  -webkit-backdrop-filter:blur(12px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .2s,opacity .2s;
+}
+.adm-ghost:hover{transform:translateY(-1px)}
+html[data-theme="dark"] .adm-ghost{
+  color:#e8e9f2;border-color:rgba(255,255,255,.14);
+  background-color:rgba(255,255,255,.05);
+  background-image:linear-gradient(150deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.02) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+.adm-main{padding:56px 0 90px}
+
+.adm-tag{
+  display:none;margin-left:12px;padding:3px 9px;border-radius:999px;
+  font-size:11.5px;font-weight:800;letter-spacing:1px;color:var(--teal-deep);
+  background:rgba(18,165,148,.12);border:1px solid rgba(18,165,148,.28);
+}
+.adm-body .adm-tag{display:inline-block}
+body.adm-body:has(#admPanel:not([hidden])) .adm-nav .adm-link{display:none}
+body.adm-body:has(#admLogin:not([hidden])) .adm-main{padding-top:36px}
+
+/* ---------- 登录：左右分栏 ---------- */
+.adm-login{display:block}
+.auth-card{
+  width:min(1050px,100%);margin:0 auto;min-height:612px;
+  display:grid;grid-template-columns:52.2% 47.8%;
+  background:#f6f6fc;border-radius:26px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 34px 80px rgba(64,52,110,.22), inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+/* 左：插画 */
+.auth-art{
+  position:relative;overflow:hidden;padding:34px 40px 0;display:flex;flex-direction:column;
+  background:
+    radial-gradient(96% 86% at 0% 0%, #e2d9fd 0%, rgba(226,217,253,0) 64%),
+    radial-gradient(78% 66% at 92% 0%, #eef7f9 0%, rgba(238,247,249,0) 62%),
+    radial-gradient(84% 78% at 100% 100%, #fcf0f4 0%, rgba(252,240,244,0) 64%),
+    linear-gradient(168deg,#f1effb 0%, #f0f2f5 48%, #f3f2f5 100%);
+}
+.auth-mark{
+  position:relative;z-index:5;display:inline-flex;align-items:center;gap:10px;
+  color:#1b1b26;text-decoration:none;font-size:15px;font-weight:800;letter-spacing:1.5px;
+}
+.auth-seal{width:25px;height:25px;object-fit:contain;display:block}
+.auth-slogan{
+  position:relative;z-index:5;margin:52px 0 0;font-size:44px;line-height:1.16;
+  font-weight:900;letter-spacing:2px;color:#16161f;
+}
+.auth-lead{position:relative;z-index:5;margin:12px 0 0;font-size:14.5px;line-height:1.8;color:#5f5f76}
+
+.auth-dot{position:absolute;z-index:4;transform:translate(-50%,-50%)}
+.auth-dot.a{left:82.8%;top:21.9%;width:9px;height:9px;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg);background:#b8aef4}
+.auth-dot.b{left:7.6%;top:44.6%;width:8px;height:8px;border-radius:50%;background:#f2a750}
+.auth-dot.c{left:92%;top:63.1%;width:10px;height:10px;border-radius:50%;background:#f4ccaa}
+
+.auth-scene{position:absolute;left:0;right:0;bottom:0;height:62%;z-index:2}
+.ch{
+  position:absolute;bottom:0;transform-origin:bottom center;
+  transition:transform .3s cubic-bezier(.22,.61,.36,1), height .6s cubic-bezier(.22,.61,.36,1);
+}
+/* 四块：自上而下的渐变 + 顶部圆角，深色压在前 */
+.ch-purple{
+  left:6.6%;width:26.4%;height:69.4%;z-index:1;
+  border-radius:19px 19px 0 0;
+  background:linear-gradient(180deg,#c6b7ff 0%,#b098fe 6%,#a486fb 20%,#956cf8 40%,#8755f2 60%,#7b41e7 82%,#7230de 100%);
+  box-shadow:0 12px 34px rgba(84,44,168,.15);
+}
+.ch-black{
+  left:29.4%;width:21.9%;height:59.4%;z-index:2;
+  border-radius:17px 17px 0 0;
+  background:linear-gradient(178deg,#3e3e49 0%,#32323b 12%,#1d1d24 58%,#0c0c10 100%);
+  box-shadow:0 12px 30px rgba(10,10,20,.24);
+}
+.ch-orange{
+  left:47%;width:28.4%;height:20.4%;z-index:3;
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  background:linear-gradient(180deg,#fdb877 0%,#fc9e4e 38%,#f5832f 72%,#ef6f1d 100%);
+}
+.ch-yellow{
+  left:73.8%;width:19.2%;height:48.8%;z-index:4;
+  border-radius:20px 20px 0 0;
+  background:linear-gradient(196deg,#fbe093 0%,#fcd778 8%,#fcd153 30%,#fbc63a 48%,#fbbf25 62%,#f3b41b 80%,#e6a70f 100%);
+}
+
+/* 眼睛：白色球体（高光 + 底部阴影），瞳孔带一点渐变 */
+.ch-eyes{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;z-index:2}
+.ch .eye{
+  position:relative;overflow:hidden;display:grid;place-items:center;width:var(--eye,29%);aspect-ratio:1/1;border-radius:50%;
+  background:radial-gradient(circle at 38% 26%, #ffffff 0 36%, #fbfbfe 54%, #f1f1f7 74%, #e4e4ec 100%);
+  box-shadow:
+    0 4px 9px rgba(24,16,56,.24),
+    0 1px 2px rgba(24,16,56,.18);
+  transition:transform .12s ease;
+}
+.ch .eye i{
+  width:var(--pupil,37%);aspect-ratio:1/1;border-radius:50%;
+  background:radial-gradient(circle at 42% 36%, #1b1b25 0 62%, #04040a 100%);
+  transition:transform .09s ease-out, opacity .12s ease;
+}
+.ch .eye.blink{transform:scaleY(.09)}
+.ch .dot.blink{height:2.5px;border-radius:2px}
+.ch .eye.blink i{opacity:0}
+.ch-purple .ch-eyes{top:29%;--eye:24%;--pupil:44%;gap:9%}
+.ch-black .ch-eyes{top:26.5%;--eye:24%;--pupil:52%;gap:9%}
+.ch-orange .ch-eyes{top:30%;gap:15px}
+.ch-orange .dot{width:13px;height:13px;border-radius:50%;background:#15151c;transition:transform .09s ease-out, height .1s ease}
+.ch-yellow .ch-eyes{top:21.5%;gap:15%}
+.ch-yellow .dot{
+  width:12.4%;aspect-ratio:1/1;border-radius:50%;background:#15151c;
+  transition:transform .09s ease-out, height .1s ease;
+}
+.ch-mouth{
+  position:absolute;left:35%;top:50%;width:30%;height:3px;border-radius:2px;
+  background:#a8821c;transition:transform .12s ease-out;
+}
+/* 正在输密码：两个大个子往旁边让一让 */
+.auth-scene.is-hiding .ch-purple{transform:translateX(7px);height:66%}
+.auth-scene.is-hiding .ch-black{transform:translateX(-5px)}
+/* 密码可见：都站直 */
+.auth-scene.is-shown .ch-purple,
+.auth-scene.is-shown .ch-black,
+.auth-scene.is-shown .ch-orange,
+.auth-scene.is-shown .ch-yellow{transform:skewX(0deg) translateX(0)}
+.auth-scene.is-shown .ch-purple{height:62%}
+
+/* 右：表单 */
+.auth-side{background:#f6f6fc;display:flex;align-items:flex-start;justify-content:center;padding:84px 64px 40px}
+.auth-box{width:100%;max-width:362px}
+.auth-box .adm-tip{margin:10px 0 0;min-height:0}
+.auth-box .adm-tip:empty{display:none}
+.auth-hello{margin:0;font-size:29px;font-weight:900;letter-spacing:1px;color:#141420}
+.auth-sub{margin:19px 0 0;font-size:13.5px;color:#6d6d84}
+.auth-field{display:block;margin:18px 0 0}
+.auth-field:first-of-type{margin-top:32px}
+.auth-field b{display:block;font-size:13px;font-weight:800;color:#22222e;margin-bottom:12px;letter-spacing:.3px}
+.auth-input{
+  width:100%;height:41px;padding:0 15px;border-radius:9px;
+  border:1px solid #e4e4f0;background:#fff;
+  font-family:inherit;font-size:13.5px;color:#1c1c28;outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.auth-input::placeholder{color:#a9a9bb}
+.auth-input:focus{border-color:#8f7bf0;box-shadow:0 0 0 3px rgba(124,86,240,.12)}
+.auth-pass{position:relative;display:block}
+.auth-pass .auth-input{padding-right:46px}
+.auth-eye{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:34px;height:34px;border:none;border-radius:8px;background:none;
+  color:#8b8b9e;cursor:pointer;display:grid;place-items:center;transition:color .2s;
+}
+.auth-eye svg{width:19px;height:19px}
+.auth-eye .ico-on{display:none}
+.auth-eye.on .ico-off{display:none}
+.auth-eye.on .ico-on{display:block}
+.auth-eye:hover{color:#4a4a5e}
+.auth-eye.on{color:#2f6bd8}
+.auth-row{display:flex;justify-content:flex-end;margin:23px 0 0}
+.auth-forgot{
+  border:none;background:none;padding:0;font-family:inherit;
+  font-size:13px;font-weight:700;color:#2f4bff;letter-spacing:.2px;cursor:pointer;
+}
+.auth-forgot:hover{text-decoration:underline}
+.auth-submit{
+  margin:24px 0 0;width:100%;height:46px;border:none;border-radius:10px;
+  background:#0b1120;color:#fff;font-family:inherit;font-size:14.5px;font-weight:700;
+  letter-spacing:2px;cursor:pointer;transition:transform .2s,background .2s,opacity .2s;
+}
+.auth-submit:hover{background:#141d33;transform:translateY(-1px)}
+.auth-submit:disabled{opacity:.6;cursor:default;transform:none}
+.auth-note{margin:19px 0 0;text-align:center;font-size:12.5px;color:#8f8fa3}
+.auth-back{
+  display:block;margin:17px 0 0;
+text-align:center;font-size:13px;
+  color:#3c3c50;text-decoration:none;letter-spacing:.3px;
+}
+.auth-back:hover{color:#0b1120}
+
+.foot-panel{display:none}
+.foot-site{display:inline}
+
+
+.adm-body footer{border-top:0;padding-top:0}
+.adm-body footer .wrap{
+  max-width:1086px;border-top:1px solid rgba(70,70,100,.13);padding-top:24px;
+}
+html[data-theme="dark"] .adm-body footer .wrap{
+  border-top-color:rgba(255,255,255,.1);
+}
+
+.adm-no{font-size:12.5px;font-weight:800;color:var(--teal-deep);letter-spacing:2px}
+.adm-title{font-size:clamp(24px,3vw,32px);font-weight:800;color:var(--ink);margin:10px 0 0;letter-spacing:.5px}
+
+.adm-tip{margin-top:12px;min-height:18px;font-size:12.5px;line-height:1.7;color:var(--ink-4)}
+.adm-tip.err{color:#c2385f}
+.adm-tip.ok{color:#0e8b7e}
+html[data-theme="dark"] .adm-tip.err{color:#ff8fa8}
+html[data-theme="dark"] .adm-tip.ok{color:#5fe3cf}
+
+/* 深色 */
+html[data-theme="dark"] .auth-card{background:#15151f;border-color:rgba(255,255,255,.08);box-shadow:0 34px 80px rgba(0,0,0,.5)}
+html[data-theme="dark"] .auth-art{
+  background:
+    radial-gradient(120% 92% at 0% 0%, #2b2350 0%, rgba(43,35,80,0) 60%),
+    radial-gradient(112% 92% at 100% 100%, #143632 0%, rgba(20,54,50,0) 62%),
+    linear-gradient(160deg,#221d3c 0%, #1a1a2b 46%, #14262a 100%);
+}
+html[data-theme="dark"] .auth-mark{color:#f2f2f7}
+html[data-theme="dark"] .auth-slogan{color:#f6f6fb}
+html[data-theme="dark"] .auth-lead{color:#b3b3c6}
+html[data-theme="dark"] .auth-side{background:#15151f}
+html[data-theme="dark"] .ch-black{background:linear-gradient(178deg,#47474f 0%,#393942 14%,#25252c 60%,#131318 100%)}
+html[data-theme="dark"] .auth-hello{color:#f4f4fa}
+html[data-theme="dark"] .auth-sub{color:#9a9ab0}
+html[data-theme="dark"] .auth-field b{color:#e6e6f0}
+html[data-theme="dark"] .auth-input{background:#1d1d2b;border-color:rgba(255,255,255,.12);color:#eef0f8}
+html[data-theme="dark"] .auth-input::placeholder{color:#75758c}
+html[data-theme="dark"] .auth-input:focus{border-color:#8f7bf0;box-shadow:0 0 0 3px rgba(124,86,240,.22)}
+html[data-theme="dark"] .auth-eye{color:#8b8b9e}
+html[data-theme="dark"] .auth-forgot{color:#93a4ff}
+html[data-theme="dark"] .auth-submit{background:#eef0fb;color:#101322}
+html[data-theme="dark"] .auth-submit:hover{background:#fff}
+html[data-theme="dark"] .auth-note{color:#7c7c92}
+html[data-theme="dark"] .auth-back{color:#c7c7d8}
+html[data-theme="dark"] .auth-back:hover{color:#fff}
+
+/* ---------- 面板 ---------- */
+.adm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:26px}
+.adm-tools{display:flex;gap:10px}
+
+.adm-tabs{display:flex;gap:10px;margin-bottom:22px}
+.adm-tab{
+  height:38px;padding:0 18px;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.4px;color:var(--ink-2);
+  background-color:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.45);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:color .2s,border-color .2s,background .2s;
+}
+.adm-tab em{font-style:normal;font-size:11.5px;color:var(--ink-4);margin-left:6px}
+.adm-tab.on{
+  color:#fff;border-color:transparent;
+  background-color:transparent;
+  background-image:linear-gradient(96deg,#0f9b96 0%,#2f6bd8 52%,#4a3ad0 100%);
+  box-shadow:0 10px 24px rgba(47,107,216,.24);
+}
+.adm-tab.on em{color:rgba(255,255,255,.82)}
+html[data-theme="dark"] .adm-tab{border-color:rgba(255,255,255,.12)}
+
+.adm-list{display:grid;gap:16px}
+
+.adm-item{
+  border-radius:18px;padding:22px 24px;
+  background-color:var(--card);
+  background-image:linear-gradient(158deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.01) 46%, rgba(255,255,255,.05) 100%);
+  border:1px solid var(--card-line);
+  backdrop-filter:blur(22px) saturate(150%);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 14px 34px rgba(78,66,120,.10);
+}
+html[data-theme="dark"] .adm-item{
+  background-image:linear-gradient(158deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 48%, rgba(255,255,255,.04) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 14px 34px rgba(0,0,0,.42);
+}
+.adm-item.is-child{margin-left:34px;border-left:2px solid rgba(255,255,255,.55);border-radius:14px}
+html[data-theme="dark"] .adm-item.is-child{border-left-color:rgba(255,255,255,.16)}
+
+.adm-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.adm-meta b{font-size:14.5px;font-weight:800;color:var(--ink);letter-spacing:.3px}
+.adm-meta time{font-size:11.5px;color:var(--ink-4)}
+.adm-badge{
+  font-size:10.5px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:6px;
+  border:1px solid currentColor;
+}
+.adm-badge.pending{color:#a86a10}
+.adm-badge.approved{color:#0e8b7e}
+.adm-badge.rejected{color:#c2385f}
+html[data-theme="dark"] .adm-badge.pending{color:#f0c169}
+html[data-theme="dark"] .adm-badge.approved{color:#5fe3cf}
+html[data-theme="dark"] .adm-badge.rejected{color:#ff8fa8}
+
+.adm-contact{font-size:12px;color:var(--ink-3);margin:10px 0 0;word-break:break-all}
+.adm-contact span{color:var(--ink-4);margin-right:6px}
+.adm-text{margin:10px 0 0;font-size:14px;line-height:1.85;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
+
+.adm-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.adm-btn{
+  height:32px;padding:0 14px;border-radius:8px;cursor:pointer;
+  font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.4px;
+  background-color:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.5);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:#2a3040;transition:transform .18s,opacity .18s;
+}
+.adm-btn:hover{transform:translateY(-1px)}
+.adm-btn.pass{
+  border-color:transparent;color:#fff;
+  background-image:linear-gradient(96deg,#0f9b96 0%,#2f6bd8 100%);
+  box-shadow:0 8px 18px rgba(47,107,216,.24);
+}
+.adm-btn.warn{color:#b03a5b;border-color:rgba(200,90,120,.45)}
+html[data-theme="dark"] .adm-btn{color:#e6e7f2;border-color:rgba(255,255,255,.14);background-color:rgba(255,255,255,.06)}
+html[data-theme="dark"] .adm-btn.pass{color:#fff;border-color:transparent}
+html[data-theme="dark"] .adm-btn.warn{color:#ff9db2;border-color:rgba(255,140,170,.35)}
+
+.adm-reply{display:none;margin-top:14px}
+.adm-reply.on{display:block}
+.adm-reply textarea{
+  width:100%;box-sizing:border-box;min-height:78px;border-radius:10px;padding:11px 13px;
+  font-family:inherit;font-size:13px;line-height:1.7;color:#1d2130;outline:none;resize:vertical;
+  background-color:rgba(255,255,255,.08);
+  background-image:linear-gradient(150deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.06) 100%);
+  border:1px solid rgba(255,255,255,.55);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+}
+html[data-theme="dark"] .adm-reply textarea{
+  background-color:rgba(255,255,255,.05);
+  background-image:linear-gradient(150deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.02) 100%);
+  border-color:rgba(255,255,255,.14);color:#ecedf5;
+}
+.adm-reply-bar{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}
+
+.adm-empty{margin-top:40px;text-align:center;font-size:13.5px;color:var(--ink-3)}
+
+#admFlash{margin:-4px 0 16px}
+
+@media (max-width:900px){
+  .auth-card{grid-template-columns:1fr;min-height:0;border-radius:22px}
+  .auth-art{display:none}
+  .auth-side{padding:34px 26px 38px}
+  .auth-box{max-width:420px}
+  .auth-hello{font-size:26px}
+}
+
+@media (max-width:640px){
+  .adm-main{padding:36px 0 70px}
+  .auth-card{border-radius:20px}
+  .adm-head{flex-direction:column;align-items:flex-start;gap:14px}
+  .adm-item{padding:18px 18px}
+  .adm-item.is-child{margin-left:16px}
+  .adm-nav{gap:12px;padding-right:10px}
+  .adm-who{display:none}
+}
+/* ---------- 后台：分页导航 / 大卡（照效果图） ---------- */
+.adm-who{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2,#3a3a4d)}
+.adm-who::before{
+  content:"";width:15px;height:15px;border-radius:50%;flex:none;
+  background:
+    radial-gradient(circle at 50% 34%, #6b5bd2 0 4.6px, transparent 4.8px),
+    radial-gradient(circle at 50% 104%, #6b5bd2 0 8px, transparent 8.6px);
+  -webkit-mask:none;
+}
+
+.adm-pages{
+  display:flex;align-items:center;gap:44px;
+  margin:6px 0 0;padding:0 0 0 2px;
+  border-bottom:1px solid rgba(70,70,100,.14);
+}
+.adm-page-btn{
+  position:relative;border:none;background:none;padding:0 2px 14px;
+  font-family:inherit;font-size:15px;letter-spacing:.5px;color:#5d5d74;cursor:pointer;
+  transition:color .2s;
+}
+.adm-page-btn:hover{color:#22222e}
+.adm-page-btn.on{color:var(--teal-deep,#0e8b7e);font-weight:700}
+.adm-page-btn.on::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;
+  background:currentColor;
+}
+html[data-theme="dark"] .adm-pages{border-bottom-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] .adm-page-btn{color:#9c9cb4}
+html[data-theme="dark"] .adm-page-btn.on{color:#5fe3cf}
+
+.adm-view{margin-top:26px}
+.adm-card{
+  border-radius:18px;padding:0 0 8px;
+  background-color:rgba(255,255,255,.10);
+  background-image:linear-gradient(160deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.01) 48%, rgba(255,255,255,.10) 100%);
+  border:1px solid rgba(255,255,255,.50);
+  backdrop-filter:blur(26px) saturate(160%);
+  -webkit-backdrop-filter:blur(26px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 22px 52px rgba(78,66,120,.13);
+  overflow:hidden;
+}
+html[data-theme="dark"] .adm-card{
+  background-color:rgba(255,255,255,.045);
+  background-image:linear-gradient(150deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 50%, rgba(255,255,255,.05) 100%);
+  border-color:rgba(255,255,255,.10);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 22px 52px rgba(0,0,0,.42);
+}
+.adm-card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  padding:26px 30px 10px;
+}
+.adm-card-title{margin:0;font-size:20px;font-weight:800;letter-spacing:1px;color:var(--ink,#15151f)}
+html[data-theme="dark"] .adm-card-title{color:#f2f2f8}
+
+.adm-stats{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.adm-stat{
+  display:inline-flex;align-items:baseline;gap:6px;
+  border:none;background:none;padding:2px 0;cursor:pointer;
+  font-family:inherit;font-size:13px;color:#63637a;letter-spacing:.3px;
+  transition:color .2s;
+}
+.adm-stat b{font-size:15px;font-weight:800;color:#1b1b26}
+.adm-stat:hover{color:#22222e}
+.adm-stat.on{color:var(--teal-deep,#0e8b7e)}
+.adm-stat.on b{color:var(--teal-deep,#0e8b7e)}
+html[data-theme="dark"] .adm-stat{color:#9c9cb4}
+html[data-theme="dark"] .adm-stat b{color:#e8e9f2}
+html[data-theme="dark"] .adm-stat.on,
+html[data-theme="dark"] .adm-stat.on b{color:#5fe3cf}
+
+.adm-card .adm-tip{margin:0 30px 6px;min-height:0}
+.adm-card .adm-tip:empty{display:none}
+.adm-card .adm-list{display:grid;gap:12px;padding:6px 26px 24px}
+/* 卡内的每条留言也是一块玻璃：不填白色底，只靠亮边 + 顶部高光勾形，
+   这样能直接透出大卡背后的紫粉渐变 */
+.adm-card .adm-item{
+  border-radius:15px;padding:18px 20px;
+  background-color:transparent;
+  background-image:linear-gradient(158deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 52%, rgba(255,255,255,.04) 100%);
+  border:1px solid rgba(255,255,255,.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 0 0 1px rgba(255,255,255,.08),
+    0 8px 20px rgba(78,66,120,.07);
+}
+.adm-card .adm-item.is-child{margin-left:28px;border-left:2px solid rgba(255,255,255,.6);border-radius:13px}
+html[data-theme="dark"] .adm-card .adm-item{
+  background-color:transparent;
+  background-image:linear-gradient(158deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,0) 52%, rgba(255,255,255,.02) 100%);
+  border-color:rgba(255,255,255,.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.16),
+    inset 0 0 0 1px rgba(255,255,255,.03),
+    0 8px 20px rgba(0,0,0,.22);
+}
+html[data-theme="dark"] .adm-card .adm-item.is-child{border-left-color:rgba(255,255,255,.22)}
+/* 回复框同样玻璃底，不做实心白 */
+.adm-card .adm-reply textarea{
+  background-color:transparent;
+  background-image:linear-gradient(150deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 100%);
+  border-color:rgba(255,255,255,.52);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+}
+.adm-card .adm-reply textarea:focus{border-color:#8f7bf0;box-shadow:0 0 0 3px rgba(124,86,240,.12), inset 0 1px 0 rgba(255,255,255,.5)}
+html[data-theme="dark"] .adm-card .adm-reply textarea{
+  background-color:transparent;
+  background-image:linear-gradient(150deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,0) 100%);
+  border-color:rgba(255,255,255,.14);
+}
+.adm-empty{padding:86px 0 96px;text-align:center;font-size:14px;color:#8a8aa1}
+html[data-theme="dark"] .adm-empty{color:#8f8fa6}
+
+/* 站点信息 / 账号页的事实列表 */
+.adm-facts{margin:8px 30px 26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 34px}
+.adm-facts > div{display:flex;justify-content:space-between;gap:16px;padding:13px 2px;border-bottom:1px dashed rgba(70,70,100,.14)}
+.adm-facts dt{margin:0;font-size:13px;color:#6d6d84;letter-spacing:.3px}
+.adm-facts dd{margin:0;font-size:13.5px;font-weight:700;color:#1e1e2b;text-align:right;word-break:break-all}
+/* 账号页只有登录账号、权限两项，竖排一行一条，不必左右并排 */
+.adm-view[data-view="account"] .adm-facts{grid-template-columns:1fr;max-width:520px}
+/* 账号页内容少：卡片收窄，事实行、输入框、按钮左右边缘统一到同一条线 */
+.adm-view[data-view="account"] .adm-card{max-width:640px}
+.adm-view[data-view="account"] .adm-card-head{padding:24px 30px 6px}
+.adm-view[data-view="account"] .adm-facts{max-width:none;margin:6px 30px 20px}
+.adm-view[data-view="account"] .adm-pass-form{max-width:none;padding:0 30px 24px}
+html[data-theme="dark"] .adm-facts > div{border-bottom-color:rgba(255,255,255,.10)}
+html[data-theme="dark"] .adm-facts dt{color:#9c9cb4}
+html[data-theme="dark"] .adm-facts dd{color:#eceef7}
+
+.adm-pass-form{max-width:392px;padding:4px 30px 26px;margin:0}
+.adm-pass-form .auth-field{margin:0 0 16px}
+.adm-pass-form .auth-input{
+  background-color:transparent;
+  background-image:linear-gradient(150deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 100%);
+  border:1px solid rgba(255,255,255,.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+}
+.adm-pass-form .auth-input:focus{
+  border-color:#8f7bf0;box-shadow:0 0 0 3px rgba(124,86,240,.12), inset 0 1px 0 rgba(255,255,255,.6);
+}
+html[data-theme="dark"] .adm-pass-form .auth-input{
+  background-color:transparent;
+  background-image:linear-gradient(150deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 100%);
+  border-color:rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+}
+/* 改密码：只把登录页那块近黑底色换掉，尺寸一律沿用原来的 */
+.adm-pass-form .auth-submit{
+  margin:6px 0 0;
+  background-color:#0f9b96;
+  background-image:linear-gradient(96deg,#0f9b96 0%,#2f6bd8 54%,#4a3ad0 100%);
+  box-shadow:0 10px 22px rgba(47,107,216,.22), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.adm-pass-form .auth-submit:hover{
+  background-color:#12a9a3;
+  background-image:linear-gradient(96deg,#12a9a3 0%,#3576e6 54%,#5444de 100%);
+  box-shadow:0 12px 26px rgba(47,107,216,.28), inset 0 1px 0 rgba(255,255,255,.34);
+}
+html[data-theme="dark"] .adm-pass-form .auth-submit{
+  color:#fff;
+  background-color:#12b3ad;
+  background-image:linear-gradient(96deg,#12b3ad 0%,#3f7bf0 54%,#5f4ff0 100%);
+  box-shadow:0 10px 24px rgba(40,90,200,.32), inset 0 1px 0 rgba(255,255,255,.18);
+}
+html[data-theme="dark"] .adm-pass-form .auth-submit:hover{
+  color:#fff;
+  background-color:#17c3bd;
+  background-image:linear-gradient(96deg,#17c3bd 0%,#4d88f7 54%,#6e5efc 100%);
+}
+
+@media (max-width:760px){
+  .adm-pages{gap:22px}
+  .adm-card-head{padding:20px 20px 8px}
+  .adm-card .adm-list{padding:8px 20px 22px}
+  .adm-facts{grid-template-columns:1fr;margin:8px 20px 22px}
+  .adm-pass-form{padding:4px 20px 22px}
+  .adm-view[data-view="account"] .adm-card-head{padding:20px 20px 6px}
+  .adm-view[data-view="account"] .adm-facts{margin:6px 20px 18px}
+  .adm-view[data-view="account"] .adm-pass-form{padding:0 20px 22px}
+}

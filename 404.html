@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+        content="upgrade-insecure-requests; default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
   <meta name="referrer" content="no-referrer" />
   <link rel="icon" href="img/favicon.ico" sizes="48x48" />
   <link rel="icon" type="image/png" href="img/favicon-96.png" sizes="96x96" />
@@ -107,6 +107,15 @@
         if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', t);
       } catch (e) {}
+    })();
+  </script>
+  <script>
+    /* 内联版反点击劫持：被别的页面用 iframe 套住就把内容藏掉并跳出去。
+       其余页面走 js/harden.js，这里因为 CSP 只放了 inline 才单独写一份。 */
+    (function () {
+      if (window.top === window.self) return;
+      try { document.documentElement.style.display = 'none'; } catch (e) {}
+      try { window.top.location = '/index.html'; } catch (e) {}
     })();
   </script>
 </head>

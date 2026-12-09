@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+
+<meta http-equiv="Content-Security-Policy"
+      content="upgrade-insecure-requests; default-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' https://jvbtfgzdcmyukdcccyrh.supabase.co; manifest-src 'self'" />
+
+<meta name="referrer" content="no-referrer" />
+<title>管理 · 崇虔斋</title>
+
+<link rel="icon" href="img/favicon.ico" sizes="48x48" />
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/home.css?v=20261209b" />
+<link rel="stylesheet" href="css/admin.css?v=20261209b" />
+</head>
+<body class="adm-body">
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html">崇虔<em>斋</em></a>
+    <span class="adm-tag">管理后台</span>
+    <div class="adm-nav">
+      <span class="adm-who" id="admWho"></span>
+      <a class="adm-link" href="index.html">回首页</a>
+      <button class="adm-ghost" id="admOut" type="button" hidden>退出登录</button>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="切换深浅色"><i></i></button>
+  </div>
+</header>
+
+<main class="adm-main">
+  <div class="wrap">
+
+    <!-- 未登录 -->
+    <section class="adm-login" id="admLogin">
+      <div class="auth-card">
+        <div class="auth-art">
+          <a class="auth-mark" href="index.html">
+            <img class="auth-seal" src="img/seal.webp" alt="">
+            <b>崇虔斋</b>
+          </a>
+          <h1 class="auth-slogan">心有所崇<br>行有所虔</h1>
+          <p class="auth-lead">作品、留言与站点信息，都在这里打理。</p>
+
+          <span class="auth-dot a"></span>
+          <span class="auth-dot b"></span>
+          <span class="auth-dot c"></span>
+
+          <div class="auth-scene" id="authScene" aria-hidden="true">
+            <div class="ch ch-purple" data-ch="purple">
+              <span class="ch-eyes"><b class="eye"><i></i></b><b class="eye"><i></i></b></span>
+            </div>
+            <div class="ch ch-black" data-ch="black">
+              <span class="ch-eyes"><b class="eye"><i></i></b><b class="eye"><i></i></b></span>
+            </div>
+            <div class="ch ch-orange" data-ch="orange">
+              <span class="ch-eyes ch-dots"><b class="dot"></b><b class="dot"></b></span>
+            </div>
+            <div class="ch ch-yellow" data-ch="yellow">
+              <span class="ch-eyes ch-dots"><b class="dot"></b><b class="dot"></b></span>
+              <span class="ch-mouth"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-side">
+          <div class="auth-box">
+            <h2 class="auth-hello">欢迎回来</h2>
+            <p class="auth-sub">请输入管理员信息以继续</p>
+
+            <form id="admForm" novalidate>
+              <label class="auth-field">
+                <b>账号</b>
+                <input class="auth-input" id="admEmail" type="email" autocomplete="username"
+                       placeholder="请输入管理员账号" required>
+              </label>
+
+              <label class="auth-field">
+                <b>密码</b>
+                <span class="auth-pass">
+                  <input class="auth-input" id="admPass" type="password" autocomplete="current-password"
+                         placeholder="请输入密码" maxlength="72" required>
+                  <button class="auth-eye" id="authEye" type="button" aria-label="显示密码" aria-pressed="false">
+                    <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 3l18 18"/>
+                      <path d="M10.6 5.2A9.9 9.9 0 0 1 12 5c5 0 9 4.4 9 7 0 .9-.5 2-1.4 3.1"/>
+                      <path d="M6.2 7.4C4.2 8.7 3 10.5 3 12c0 2.6 4 7 9 7 1.6 0 3-.4 4.3-1"/>
+                      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+                    </svg>
+                    <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12c0-2.6 4-7 9-7s9 4.4 9 7-4 7-9 7-9-4.4-9-7z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                </span>
+              </label>
+
+              <div class="auth-row">
+                <button class="auth-forgot" id="authForgot" type="button">忘记密码?</button>
+              </div>
+
+              <button class="auth-submit" id="admGo" type="submit"><span>登录</span></button>
+
+              <div class="adm-tip" id="admTip" role="status" aria-live="polite"></div>
+            </form>
+
+            <p class="auth-note">仅限站点管理员使用</p>
+            <a class="auth-back" href="index.html">← 返回首页</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 已登录 -->
+    <section class="adm-panel" id="admPanel" hidden>
+      <nav class="adm-pages" role="tablist">
+        <button class="adm-page-btn on" type="button" data-page="review">留言审核</button>
+        <button class="adm-page-btn" type="button" data-page="site">站点信息</button>
+        <button class="adm-page-btn" type="button" data-page="account">账号与密码</button>
+      </nav>
+
+      <!-- 留言审核 -->
+      <div class="adm-view" data-view="review">
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <h2 class="adm-card-title">留言审核</h2>
+            <div class="adm-stats">
+              <button class="adm-stat on" type="button" data-filter="pending">待审核 <b id="cntPending">0</b></button>
+              <button class="adm-stat" type="button" data-filter="approved">已通过 <b id="cntApproved">0</b></button>
+              <button class="adm-stat" type="button" data-filter="rejected">已拒绝 <b id="cntRejected">0</b></button>
+            </div>
+          </div>
+          <div class="adm-tip" id="admFlash" role="status" aria-live="polite"></div>
+          <div class="adm-list" id="admList"></div>
+          <div class="adm-empty" id="admEmpty" hidden>暂无留言</div>
+        </div>
+      </div>
+
+      <!-- 站点信息 -->
+      <div class="adm-view" data-view="site" hidden>
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <h2 class="adm-card-title">站点信息</h2>
+          </div>
+          <dl class="adm-facts">
+            <div><dt>站点名称</dt><dd>崇虔斋</dd></div>
+            <div><dt>访问地址</dt><dd>www.chongqianzhai.com</dd></div>
+            <div><dt>留言总数</dt><dd id="siteTotal">—</dd></div>
+            <div><dt>留言数据</dt><dd>Supabase · 表 messages</dd></div>
+            <div><dt>数据区域</dt><dd>首尔 ap-northeast-2</dd></div>
+            <div><dt>最近一次读取</dt><dd id="siteTime">—</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- 账号与密码 -->
+      <div class="adm-view" data-view="account" hidden>
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <h2 class="adm-card-title">账号与密码</h2>
+          </div>
+          <dl class="adm-facts">
+            <div><dt>登录账号</dt><dd id="accEmail">—</dd></div>
+            <div><dt>权限</dt><dd>仅本站管理员</dd></div>
+          </dl>
+          <form class="adm-pass-form" id="passForm" novalidate>
+            <label class="auth-field">
+              <b>新密码</b>
+              <input class="auth-input" id="newPass" type="password" autocomplete="new-password" placeholder="至少 8 位" maxlength="72" />
+            </label>
+            <label class="auth-field">
+              <b>再输一次</b>
+              <input class="auth-input" id="newPass2" type="password" autocomplete="new-password" placeholder="再输一遍" maxlength="72" />
+            </label>
+            <button class="auth-submit" id="passGo" type="submit"><span>修改密码</span></button>
+            <div class="adm-tip" id="passTip" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="foot-panel">崇虔斋 · 后台</span>
+    <span class="foot-site">Copyright © <span class="foot-year">2026</span> 崇虔斋 · chongqianzhai.com All Rights Reserved.</span>
+  </div>
+</footer>
+
+<script src="js/harden.js?v=20261209b" defer></script>
+<script src="js/home.js" defer></script>
+<script src="js/login-scene.js?v=20261209b" defer></script>
+<script src="js/admin.js?v=20261209b" defer></script>
+</body>
+</html>
