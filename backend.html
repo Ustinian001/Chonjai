@@ -13,8 +13,8 @@
 
 <link rel="icon" href="img/favicon.ico" sizes="48x48" />
 <script src="js/theme-init.js"></script>
-<link rel="stylesheet" href="css/home.css?v=20261209b" />
-<link rel="stylesheet" href="css/admin.css?v=20261209b" />
+<link rel="stylesheet" href="css/home.css?v=20261210a" />
+<link rel="stylesheet" href="css/admin.css?v=20261210b" />
 </head>
 <body class="adm-body">
 
@@ -120,6 +120,7 @@
     <section class="adm-panel" id="admPanel" hidden>
       <nav class="adm-pages" role="tablist">
         <button class="adm-page-btn on" type="button" data-page="review">留言审核</button>
+        <button class="adm-page-btn" type="button" data-page="works">作品管理</button>
         <button class="adm-page-btn" type="button" data-page="site">站点信息</button>
         <button class="adm-page-btn" type="button" data-page="account">账号与密码</button>
       </nav>
@@ -138,6 +139,23 @@
           <div class="adm-tip" id="admFlash" role="status" aria-live="polite"></div>
           <div class="adm-list" id="admList"></div>
           <div class="adm-empty" id="admEmpty" hidden>暂无留言</div>
+        </div>
+      </div>
+
+      <!-- 作品管理 -->
+      <div class="adm-view" data-view="works" hidden>
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <h2 class="adm-card-title">作品管理</h2>
+            <button class="aw-add" id="awAdd" type="button">+ 新增作品</button>
+          </div>
+          <div class="adm-tip" id="awFlash" role="status" aria-live="polite"></div>
+
+          <div class="aw-head">
+            <span>名称</span><span>分类</span><span>排序</span><span>精选</span><span>操作</span>
+          </div>
+          <div class="aw-table" id="awTable"></div>
+          <div class="adm-empty" id="awEmpty" hidden>还没有作品，点右上角新增。</div>
         </div>
       </div>
 
@@ -187,6 +205,55 @@
   </div>
 </main>
 
+<!-- 新增 / 编辑作品（弹窗） -->
+<div class="aw-modal" id="awModal" hidden>
+  <div class="aw-mask" data-awclose></div>
+  <div class="aw-dialog" role="dialog" aria-modal="true" aria-labelledby="awEditorTitle">
+    <button class="aw-x" id="awClose" type="button" aria-label="关闭">✕</button>
+    <h3 class="aw-dialog-title" id="awEditorTitle">新增作品</h3>
+
+    <form id="awForm" novalidate>
+      <input type="hidden" id="awId" />
+
+      <div class="aw-row2">
+        <label class="aw-field"><b>名称 <i>*</i></b><input id="awTitle" maxlength="40" placeholder="作品名称" /></label>
+        <label class="aw-field"><b>分类</b><input id="awCategory" maxlength="20" placeholder="创意编程" /></label>
+      </div>
+
+      <div class="aw-row2">
+        <label class="aw-field"><b>图标 / 图片</b><input id="awEmoji" maxlength="60" placeholder="emoji 或 img/xxx.png" /></label>
+        <label class="aw-field"><b>主题色</b><input id="awAccent" maxlength="7" placeholder="#5eead4" /></label>
+      </div>
+
+      <label class="aw-field"><b>描述</b><textarea id="awSummary" maxlength="220" rows="3" placeholder="一句话说清它是什么"></textarea></label>
+
+      <label class="aw-field"><b>技术标签（逗号分隔）</b><input id="awTags" maxlength="120" placeholder="Spring Boot,Vue,MySQL" /></label>
+
+      <div class="aw-row2">
+        <label class="aw-field"><b>源码链接</b><input id="awSource" maxlength="400" placeholder="https://github.com/…" /></label>
+        <label class="aw-field"><b>视频路径</b><input id="awVideo" maxlength="400" placeholder="/Vidoe/xxx.mp4" /></label>
+      </div>
+
+      <div class="aw-row2">
+        <label class="aw-field"><b>附加链接</b><input id="awExtra" maxlength="400" placeholder="https://…" /></label>
+        <label class="aw-field"><b>附加链接文字</b><input id="awExtraLabel" maxlength="10" placeholder="App 下载" /></label>
+      </div>
+
+      <label class="aw-field"><b>排序位置</b>
+        <select id="awSort"></select>
+      </label>
+
+      <label class="aw-check"><input type="checkbox" id="awFeatured" /> 设为精选作品（首页大卡展示）</label>
+
+      <div class="aw-dialog-foot">
+        <button class="aw-btn" id="awCancel" type="button">取消</button>
+        <button class="aw-btn primary" id="awSave" type="submit">保存</button>
+      </div>
+      <div class="adm-tip" id="awTip" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+
 <footer>
   <div class="wrap">
     <span class="foot-panel">崇虔斋 · 后台</span>
@@ -196,7 +263,7 @@
 
 <script src="js/harden.js?v=20261209b" defer></script>
 <script src="js/home.js" defer></script>
-<script src="js/login-scene.js?v=20261209b" defer></script>
-<script src="js/admin.js?v=20261210c" defer></script>
+<script src="js/login-scene.js?v=20261210a" defer></script>
+<script src="js/admin.js?v=20261210f" defer></script>
 </body>
 </html>

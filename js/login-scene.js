@@ -22,7 +22,7 @@
   var tip = document.getElementById('admTip');
 
   var mouse = { x: 0, y: 0, has: false };
-  var state = { len: 0, shown: false, focus: false };
+  var state = { len: 0, shown: false, focus: false, away: false };
   var queued = false;
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -33,8 +33,10 @@
     /* 密码露出来了，都别盯着看 */
     var away = state.shown && state.len > 0;
     /* 正在输密码：紫色的伸着脖子偷瞄，其余三个礼貌别过头 */
-    var focusing = state.focus || state.len > 0;
-    var hiding = focusing && !state.shown;
+    /* 只看焦点：密码填完点了登录、光标离开输入框就该回正，别一直吊着脖子 */
+    /* away：已经提交过一次登录，先站直；等下次回到密码框再重新偷瞄 */
+    var focusing = state.focus;
+    var hiding = focusing && !state.shown && !state.away;
 
     /* 紫色要盯的就是那个密码框，实时取它的中心点 */
     var tgt = null;
@@ -180,15 +182,24 @@
     state.len = (pass.value || '').length;
     state.shown = pass.type === 'text';
     /* focus 状态只由 focus/blur 事件维护，不靠 activeElement 猜 */
-    scene.classList.toggle('is-hiding', (state.focus || state.len > 0) && !state.shown);
+    scene.classList.toggle('is-hiding', state.focus && !state.shown && !state.away);
     scene.classList.toggle('is-shown', state.shown);
     paint();
   }
 
   if (pass) {
-    pass.addEventListener('input', sync);
+    pass.addEventListener('input', function () {
+      state.away = false;
+      sync();
+    });
+    /* 点回密码框就恢复偷瞄，不必等重新聚焦 */
+    pass.addEventListener('pointerdown', function () {
+      state.away = false;
+      sync();
+    });
     pass.addEventListener('focus', function () {
       state.focus = true;
+      state.away = false;
       sync();
     });
     pass.addEventListener('blur', function () {
@@ -196,6 +207,16 @@
       sync();
     });
     sync();
+  }
+
+  /* 点了登录（或回车提交）就先别偷瞄了，视觉上先站直；
+     提交失败后回到密码框会重新进入偷瞄状态 */
+  var form = document.getElementById('admForm');
+  if (form) {
+    form.addEventListener('submit', function () {
+      state.away = true;
+      sync();
+    });
   }
 
   if (eyeBtn && pass) {

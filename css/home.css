@@ -404,7 +404,7 @@ html[data-theme="dark"] .contact-links a{border-color:rgba(255,255,255,.12)}
 
 /* ================= 作品卡内排版（对齐设计参考图，玻璃底不变） ================= */
 .card{padding:26px 26px 24px}
-.card .ico{
+.card .ico{overflow:hidden;
   width:60px;height:60px;border-radius:20px;
   background-color:rgba(255,255,255,.10);
   background-image:linear-gradient(150deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.06) 100%);
@@ -420,6 +420,7 @@ html[data-theme="dark"] .card .ico{
   border-color:rgba(255,255,255,.14);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
 }
+.card .ico img{width:100%;height:100%;object-fit:cover;display:block}
 .card .num{top:30px;right:26px;font-size:12.5px;letter-spacing:.6px}
 .card .tag{font-size:14px;font-weight:800;margin:26px 0 0;letter-spacing:.2px}
 .card h4{font-size:clamp(19px,1.8vw,26px);font-weight:800;line-height:1.25;margin:14px 0 0;letter-spacing:0}

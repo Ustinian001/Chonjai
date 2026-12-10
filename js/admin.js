@@ -601,6 +601,7 @@
       pageBtns.forEach(function (o) { o.classList.toggle('on', o === b); });
       views.forEach(function (v) { v.hidden = v.getAttribute('data-view') !== key; });
       if (key === 'review' || key === 'site') load();
+      if (key === 'works') loadWorks();
     });
   });
 
@@ -672,6 +673,365 @@
       }).catch(function (err) {
         setPassTip('改失败：' + err.message, 'err');
       }).then(function () { passGo.disabled = false; });
+    });
+  }
+
+  /* ---------- 作品管理 ---------- */
+
+  var awTable = $('awTable');
+  var awEmpty = $('awEmpty');
+  var awModal = $('awModal');
+  var awForm = $('awForm');
+  var awTipEl = $('awTip');
+  var awFlashEl = $('awFlash');
+  var awIdEl = $('awId');
+  var awEmojiEl = $('awEmoji');
+  var awTitleEl = $('awTitle');
+  var awCategoryEl = $('awCategory');
+  var awSummaryEl = $('awSummary');
+  var awTagsEl = $('awTags');
+  var awSourceEl = $('awSource');
+  var awVideoEl = $('awVideo');
+  var awExtraEl = $('awExtra');
+  var awExtraLabelEl = $('awExtraLabel');
+  var awAccentEl = $('awAccent');
+  var awSortEl = $('awSort');
+  var awFeaturedEl = $('awFeatured');
+  var awSaveBtn = $('awSave');
+  var awEditorTitle = $('awEditorTitle');
+
+  var works = [];
+  var awEditing = null;
+  var awBusy = false;
+
+  function awMsg(m, k) {
+    if (!awTipEl) return;
+    awTipEl.textContent = m || '';
+    awTipEl.className = 'adm-tip' + (k ? ' ' + k : '');
+  }
+
+  function awFlashMsg(m, k) {
+    if (!awFlashEl) return;
+    awFlashEl.textContent = m || '';
+    awFlashEl.className = 'adm-tip' + (k ? ' ' + k : '');
+    if (m) setTimeout(function () { if (awFlashEl.textContent === m) awFlashEl.textContent = ''; }, 4000);
+  }
+
+  /* 链接只认 http(s) 与站内相对路径；javascript:、data:、vbscript: 一律丢掉，
+     免得后台存进去、前台点出来变成脚本执行 */
+  function safeLink(v) {
+    var s = clean(v, 400);
+    if (!s) return null;
+    if (/^https?:\/\//i.test(s) || /^\/(?!\/)/.test(s) || /^Vidoe\//i.test(s)) return s;
+    return null;
+  }
+
+  function parseTags(v) {
+    var raw = clean(v, 120).split(/[,，、]/);
+    var out = [];
+    for (var i = 0; i < raw.length && out.length < 6; i++) {
+      var t = clean(raw[i], 12);
+      if (t && out.indexOf(t) < 0) out.push(t);
+    }
+    return out;
+  }
+
+  /* 图标位：emoji 原样显示；站内图片路径转成 <img>；其余按纯文本转义 */
+  function awIcon(v) {
+    var s = clean(v, 60) || '✨';
+    if (/^(img\/|\/)/i.test(s) && /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(s) && s.indexOf('//') !== 0) {
+      return '<img src="' + esc(s) + '" alt="" loading="lazy">';
+    }
+    return esc(s);
+  }
+
+  function awRow(w, idx) {
+    var id = esc(w.id);
+    var sync = (w.video_url ? '<i class="aw-badge">有视频</i>' : '') +
+      (w.source_url ? '<i class="aw-badge">有源码</i>' : '');
+    return '<div class="aw-row" data-id="' + id + '">' +
+      '<div class="aw-name"><span class="aw-ico">' + awIcon(w.emoji) + '</span>' +
+        '<span class="aw-txt"><b>' + esc(w.title) + '</b>' + sync +
+        (w.visible === false ? '<em class="aw-hide">已隐藏</em>' : '') + '</span></div>' +
+      '<div class="aw-cat">' + esc(w.category || '—') + '</div>' +
+      '<div class="aw-sort"><span class="aw-no">' + (idx + 1) + '</span>' +
+        '<span class="aw-mv">' +
+        '<button type="button" data-do="up" data-id="' + id + '" aria-label="上移">▲</button>' +
+        '<button type="button" data-do="down" data-id="' + id + '" aria-label="下移">▼</button>' +
+        '</span></div>' +
+      '<div class="aw-feat"><button type="button" class="aw-star' + (w.featured ? ' on' : '') +
+        '" data-do="feat" data-id="' + id + '" aria-label="切换精选">' + (w.featured ? '★' : '☆') + '</button></div>' +
+      '<div class="aw-ops">' +
+        '<button type="button" class="aw-op" data-do="edit" data-id="' + id + '">编辑</button>' +
+        '<button type="button" class="aw-op danger" data-do="del" data-id="' + id + '">删除</button>' +
+      '</div></div>';
+  }
+
+  function renderWorks() {
+    if (!awTable) return;
+    if (!works.length) {
+      awTable.innerHTML = '';
+      if (awEmpty) awEmpty.hidden = false;
+      return;
+    }
+    if (awEmpty) awEmpty.hidden = true;
+    awTable.innerHTML = works.map(awRow).join('');
+  }
+
+  function loadWorks() {
+    if (!S) return Promise.resolve();
+    return call('/rest/v1/artworks?select=id,sort_order,emoji,title,category,summary,tags,source_url,video_url,video_label,extra_url,extra_label,featured,visible,accent&order=sort_order.asc,id.asc&limit=200')
+      .then(function (rows) {
+        works = Array.isArray(rows) ? rows : [];
+        renderWorks();
+      }).catch(function (e) {
+        awFlashMsg('作品加载失败：' + e.message, 'err');
+      });
+  }
+
+  function findWork(id) {
+    return works.filter(function (x) { return String(x.id) === String(id); })[0] || null;
+  }
+
+  /* 排序下拉：新增默认落最后一位，编辑默认选中当前位置 */
+  function fillSort(w) {
+    if (!awSortEl) return;
+    var total = works.length + (w ? 0 : 1);
+    var cur = total;
+    if (w) {
+      for (var i = 0; i < works.length; i++) {
+        if (String(works[i].id) === String(w.id)) { cur = i + 1; break; }
+      }
+    }
+    var html = '';
+    for (var n = 1; n <= total; n++) {
+      html += '<option value="' + n + '"' + (n === cur ? ' selected' : '') + '>第 ' + n + ' 位</option>';
+    }
+    awSortEl.innerHTML = html;
+  }
+
+  function openEditor(w) {
+    awEditing = w || null;
+    awIdEl.value = w ? w.id : '';
+    awEmojiEl.value = w ? (w.emoji || '') : '';
+    awTitleEl.value = w ? w.title : '';
+    awCategoryEl.value = w ? (w.category || '') : '';
+    awSummaryEl.value = w ? (w.summary || '') : '';
+    awTagsEl.value = w ? (w.tags || []).join('，') : '';
+    awSourceEl.value = w ? (w.source_url || '') : '';
+    awVideoEl.value = w ? (w.video_url || '') : '';
+    awExtraEl.value = w ? (w.extra_url || '') : '';
+    awExtraLabelEl.value = w ? (w.extra_label || '') : '';
+    awAccentEl.value = w ? (w.accent || '') : '';
+    awFeaturedEl.checked = !!(w && w.featured);
+    awEditorTitle.textContent = w ? '编辑作品' : '新增作品';
+    fillSort(awEditing);
+    awMsg('');
+    if (awModal) { awModal.hidden = false; document.body.classList.add('aw-lock'); }
+    setTimeout(function () { try { awTitleEl.focus(); } catch (e) {} }, 30);
+  }
+
+  function closeEditor() {
+    if (awModal) { awModal.hidden = true; document.body.classList.remove('aw-lock'); }
+    awEditing = null;
+    awMsg('');
+  }
+
+  if ($('awAdd')) $('awAdd').addEventListener('click', function () { openEditor(null); });
+  if ($('awClose')) $('awClose').addEventListener('click', closeEditor);
+  if ($('awCancel')) $('awCancel').addEventListener('click', closeEditor);
+  if (awModal) {
+    awModal.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.getAttribute && t.getAttribute('data-awclose') !== null) closeEditor();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.keyCode === 27) && awModal && !awModal.hidden) {
+      e.preventDefault();
+      closeEditor();
+    }
+  });
+
+  /* 主题色只收 6 位 hex；不合规就存 null，前台回退预设配色 */
+  function awAccent() {
+    var s = clean(awAccentEl.value, 7);
+    return /^#[0-9a-f]{6}$/i.test(s) ? s.toLowerCase() : null;
+  }
+
+  function awPayload() {
+    return {
+      emoji: clean(awEmojiEl.value, 60) || '✨',
+      title: clean(awTitleEl.value, 40),
+      category: clean(awCategoryEl.value, 20),
+      summary: clean(awSummaryEl.value, 220),
+      tags: parseTags(awTagsEl.value),
+      source_url: safeLink(awSourceEl.value),
+      video_url: safeLink(awVideoEl.value),
+      video_label: '看效果',
+      extra_url: safeLink(awExtraEl.value),
+      extra_label: clean(awExtraLabelEl.value, 10),
+      featured: !!awFeaturedEl.checked,
+      accent: awAccent()
+    };
+  }
+
+  if (awForm) {
+    awForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (awBusy) return;
+
+      var p = awPayload();
+      if (!p.title) { awMsg('名称不能为空。', 'err'); awTitleEl.focus(); return; }
+      if (awAccentEl.value && !p.accent) { awMsg('主题色要写成 #rrggbb，例如 #5eead4。', 'err'); awAccentEl.focus(); return; }
+      if (awSourceEl.value && !p.source_url) { awMsg('源码链接只认 http(s) 或站内路径。', 'err'); awSourceEl.focus(); return; }
+      if (awVideoEl.value && !p.video_url) { awMsg('视频地址只认 http(s) 或 Vidoe/ 开头的路径。', 'err'); awVideoEl.focus(); return; }
+      if (awExtraEl.value && !p.extra_url) { awMsg('附加链接只认 http(s) 或站内路径。', 'err'); awExtraEl.focus(); return; }
+
+      var editing = awEditing;
+      var pos = parseInt(awSortEl && awSortEl.value, 10);
+      if (!(pos >= 1)) pos = works.length + (editing ? 0 : 1);
+
+      awBusy = true;
+      awSaveBtn.disabled = true;
+      awMsg('正在保存……');
+
+      var task;
+      if (editing) {
+        task = call('/rest/v1/artworks?id=eq.' + encodeURIComponent(editing.id), {
+          method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: p
+        }).then(function () {
+          var order = works.map(function (x) { return String(x.id); });
+          var from = order.indexOf(String(editing.id));
+          if (from >= 0) order.splice(from, 1);
+          order.splice(Math.min(Math.max(pos - 1, 0), order.length), 0, String(editing.id));
+          return reorderWorks(order);
+        });
+      } else {
+        var maxSort = 0;
+        for (var i = 0; i < works.length; i++) {
+          if (works[i].sort_order > maxSort) maxSort = works[i].sort_order;
+        }
+        p.sort_order = maxSort + 1;
+        task = call('/rest/v1/artworks', {
+          method: 'POST', headers: { Prefer: 'return=representation' }, body: p
+        }).then(function (rows) {
+          var nid = rows && rows[0] ? rows[0].id : null;
+          if (nid == null) return null;
+          var order = works.map(function (x) { return String(x.id); });
+          order.splice(Math.min(Math.max(pos - 1, 0), order.length), 0, String(nid));
+          return reorderWorks(order);
+        });
+      }
+
+      task.then(function () {
+        awFlashMsg(editing ? '已更新。' : '已新增。', 'ok');
+        closeEditor();
+        return loadWorks();
+      }).catch(function (err) {
+        awMsg('保存失败：' + err.message, 'err');
+      }).then(function () {
+        awBusy = false;
+        awSaveBtn.disabled = false;
+      });
+    });
+  }
+
+  /* 按给定顺序把 sort_order 重排成 1..N，只改真正需要改的行 */
+  function reorderWorks(order) {
+    var tasks = [];
+    for (var i = 0; i < order.length; i++) {
+      var id = order[i];
+      if (!isId(id)) continue;
+      var w = findWork(id);
+      if (w && w.sort_order === i + 1) continue;
+      tasks.push(call('/rest/v1/artworks?id=eq.' + encodeURIComponent(id), {
+        method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { sort_order: i + 1 }
+      }));
+    }
+    return Promise.all(tasks);
+  }
+
+  function moveWork(id, dir) {
+    var i = -1;
+    for (var k = 0; k < works.length; k++) {
+      if (String(works[k].id) === String(id)) { i = k; break; }
+    }
+    if (i < 0) return Promise.resolve();
+    var j = i + dir;
+    if (j < 0 || j >= works.length) return Promise.resolve();
+    var a = works[i], b = works[j];
+    var sa = a.sort_order, sb = b.sort_order;
+    /* 两条序号撞在一起时退化成按位置互换，避免两次 PATCH 改成同一个值 */
+    if (sa === sb) { sa = i + 1; sb = j + 1; }
+    return call('/rest/v1/artworks?id=eq.' + encodeURIComponent(a.id), {
+      method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { sort_order: sb }
+    }).then(function () {
+      return call('/rest/v1/artworks?id=eq.' + encodeURIComponent(b.id), {
+        method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { sort_order: sa }
+      });
+    }).then(function () {
+      return loadWorks();
+    });
+  }
+
+  function toggleFeat(id) {
+    var w = findWork(id);
+    if (!w) return Promise.resolve();
+    var next = !w.featured;
+    return call('/rest/v1/artworks?id=eq.' + encodeURIComponent(id), {
+      method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { featured: next }
+    }).then(function () {
+      w.featured = next;
+      renderWorks();
+      awFlashMsg(next ? '已设为精选。' : '已取消精选。', 'ok');
+    });
+  }
+
+  function delWork(id) {
+    return call('/rest/v1/artworks?id=eq.' + encodeURIComponent(id), {
+      method: 'DELETE', headers: { Prefer: 'return=minimal' }
+    }).then(function () {
+      awFlashMsg('已删除。', 'ok');
+      return loadWorks();
+    });
+  }
+
+  if (awTable) {
+    awTable.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || t.tagName !== 'BUTTON') return;
+      var doIt = t.getAttribute('data-do');
+      var id = t.getAttribute('data-id');
+      if (!doIt || !isId(id)) return;
+
+      if (doIt === 'edit') {
+        var w = findWork(id);
+        if (w) openEditor(w);
+        return;
+      }
+
+      if (doIt === 'del') {
+        var d = findWork(id);
+        if (!window.confirm('删除「' + (d ? d.title : '这条作品') + '」？删了不能恢复。')) return;
+        t.disabled = true;
+        delWork(id).catch(function (err) { awFlashMsg('删除失败：' + err.message, 'err'); })
+          .then(function () { t.disabled = false; });
+        return;
+      }
+
+      if (doIt === 'up' || doIt === 'down') {
+        t.disabled = true;
+        moveWork(id, doIt === 'up' ? -1 : 1).catch(function (err) { awFlashMsg('排序失败：' + err.message, 'err'); })
+          .then(function () { t.disabled = false; });
+        return;
+      }
+
+      if (doIt === 'feat') {
+        t.disabled = true;
+        toggleFeat(id).catch(function (err) { awFlashMsg('操作失败：' + err.message, 'err'); })
+          .then(function () { t.disabled = false; });
+      }
     });
   }
 
